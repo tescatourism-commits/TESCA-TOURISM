@@ -163,8 +163,8 @@ export const destinationInputSchema = z
 export const galleryImageCreateSchema = z
   .object({
     img: safeImageUrlSchema,
-    title: z.string().trim().min(2, 'Title is required.').max(80),
-    description: z.string().trim().min(1, 'Location / subtitle is required.').max(120),
+    title: z.string().trim().min(2, 'Please enter a photo title (at least 2 characters).').max(80),
+    description: z.string().trim().max(120).optional().default(''),
     url: safeLinkUrlSchema.default('/destinations'),
     width: z.number().int('Width must be a whole number.').min(100, 'Width must be at least 100 px.').max(6000, 'Width must be 6000 px or less.').optional().default(800),
     height: z.number().int('Height must be a whole number.').min(100, 'Height must be at least 100 px.').max(6000, 'Height must be 6000 px or less.').optional().default(600),
