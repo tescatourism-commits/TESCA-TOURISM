@@ -12,7 +12,7 @@ export default function HomeFaq() {
               <Plus className="h-4 w-4" aria-hidden="true" />
             </span>
           </summary>
-          <p className="mt-3 pr-10 text-sm sm:text-[15px] leading-relaxed text-ink-soft">
+          <p className="mt-3 sm:pr-10 text-sm sm:text-[15px] leading-relaxed text-ink-soft">
             {item.answer}
           </p>
         </details>

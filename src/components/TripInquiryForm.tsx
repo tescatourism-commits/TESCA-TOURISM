@@ -194,7 +194,7 @@ export default function TripInquiryForm({ defaultDestination = 'Shimla & Manali'
     <form
       onSubmit={(e) => e.preventDefault()}
       noValidate
-      className="rounded-3xl border border-teal-950/10 bg-white p-6 sm:p-9 shadow-[0_20px_50px_-24px_rgba(4,32,34,0.14)] space-y-5"
+      className="rounded-3xl border border-teal-950/10 bg-white p-5 sm:p-9 shadow-[0_20px_50px_-24px_rgba(4,32,34,0.14)] space-y-5"
     >
       <div className="space-y-1">
         <h3 className="font-editorial text-2xl sm:text-3xl font-medium text-teal-950">
@@ -403,8 +403,9 @@ export default function TripInquiryForm({ defaultDestination = 'Shimla & Manali'
           color="#faf9f6"
           successColor="#8cd8b6"
           errorColor="#f6a030"
-          width={260}
+          width={230}
           height={52}
+          className="max-w-full"
           radius={999}
           foldDuration={480}
           flightDuration={570}

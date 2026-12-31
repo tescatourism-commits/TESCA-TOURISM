@@ -168,31 +168,31 @@ export default function NavbarSearchDialog({ open, onClose }: Props) {
           <form
             role="search"
             onSubmit={handleSubmit}
-            className="flex items-center gap-1.5 rounded-full border border-teal-950/15 bg-canvas p-1.5 pl-4 transition focus-within:border-teal-600 focus-within:bg-white focus-within:ring-4 focus-within:ring-teal-600/12"
+            className="flex items-center gap-1.5 rounded-full border border-teal-950/15 bg-canvas p-1.5 pl-3 sm:pl-4 transition focus-within:border-teal-600 focus-within:bg-white focus-within:ring-4 focus-within:ring-teal-600/12"
           >
-            <Search className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+            <Search className="hidden sm:block h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
             <input
               ref={inputRef}
               type="search"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               aria-label="Search destinations, vibes, or budget"
-              placeholder="Bali, Shimla, snow, beach, Goa, under ₹30,000..."
-              className="min-h-[42px] w-full min-w-0 bg-transparent px-2 text-sm sm:text-base text-ink placeholder:text-ink-muted/75 outline-none [&::-webkit-search-cancel-button]:hidden"
+              placeholder="Bali, Shimla, snow, Goa..."
+              className="min-h-[44px] w-full min-w-0 bg-transparent px-1.5 sm:px-2 text-sm sm:text-base text-ink placeholder:text-ink-muted/75 outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {input && (
               <button
                 type="button"
                 onClick={clear}
                 aria-label="Clear search"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-teal-50 hover:text-teal-950 cursor-pointer"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-teal-50 hover:text-teal-950 cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             <button
               type="submit"
-              className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-teal-950 px-4 sm:px-5 text-xs sm:text-sm font-bold text-white transition hover:bg-teal-700 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-teal-950 px-3.5 sm:px-5 text-xs sm:text-sm font-bold text-white transition hover:bg-teal-700 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
             >
               <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Search</span>

@@ -106,10 +106,10 @@ export default function HomeDestinationSearch({ destinations }: Props) {
           <form
             role="search"
             onSubmit={handleSubmit}
-            className="relative flex items-center gap-1.5 rounded-full glass-input-bar p-1.5 pl-4 sm:pl-5 transition focus-within:ring-4 focus-within:ring-teal-600/15"
+            className="relative flex items-center gap-1.5 rounded-full glass-input-bar p-1.5 pl-3.5 sm:pl-5 transition focus-within:ring-4 focus-within:ring-teal-600/15"
           >
             <Search
-              className="h-5 w-5 shrink-0 text-teal-700"
+              className="hidden sm:block h-5 w-5 shrink-0 text-teal-700"
               aria-hidden="true"
             />
             <input
@@ -124,8 +124,8 @@ export default function HomeDestinationSearch({ destinations }: Props) {
                 }
               }}
               aria-label="Search destinations, vibes, or budget"
-              placeholder="Search Bali, Shimla, snow, beach, honeymoon, Goa, ₹25,000..."
-              className="min-h-[46px] sm:min-h-[50px] w-full min-w-0 bg-transparent px-2 sm:px-3 text-sm sm:text-base text-ink placeholder:text-ink-muted/75 outline-none [&::-webkit-search-cancel-button]:hidden"
+              placeholder="Search Bali, snow, beach, Goa..."
+              className="min-h-[46px] sm:min-h-[50px] w-full min-w-0 bg-transparent px-1.5 sm:px-3 text-sm sm:text-base text-ink placeholder:text-ink-muted/75 outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {input && (
               <button
@@ -139,7 +139,7 @@ export default function HomeDestinationSearch({ destinations }: Props) {
             )}
             <button
               type="submit"
-              className="inline-flex min-h-[46px] sm:min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-full bg-teal-950 px-5 sm:px-6 text-sm font-bold text-white transition hover:bg-teal-700 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+              className="inline-flex min-h-[46px] sm:min-h-[50px] shrink-0 items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-teal-950 px-4 sm:px-6 text-xs sm:text-sm font-bold text-white transition hover:bg-teal-700 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Search</span>
@@ -155,7 +155,7 @@ export default function HomeDestinationSearch({ destinations }: Props) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => applyQuery(active ? '' : chip)}
-                  className={`min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
+                  className={`min-h-[40px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.96] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
                     active
                       ? 'bg-teal-950 text-white shadow-xs'
                       : 'bg-white/65 text-ink-soft backdrop-blur-md border border-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_12px_-6px_rgba(4,32,34,0.12)] hover:bg-white/90 hover:text-teal-800'

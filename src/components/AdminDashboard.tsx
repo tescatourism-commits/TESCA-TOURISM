@@ -351,7 +351,7 @@ export default function AdminDashboard({
       <div
         role="tablist"
         aria-label="Admin sections"
-        className="flex flex-wrap gap-2 rounded-2xl border border-teal-950/10 bg-white p-2 shadow-card w-fit"
+        className="flex flex-wrap gap-2 rounded-2xl border border-teal-950/10 bg-white p-2 shadow-card w-full sm:w-fit"
       >
         {(
           [
@@ -369,7 +369,7 @@ export default function AdminDashboard({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl px-5 py-2 text-sm font-bold transition cursor-pointer ${
+              className={`inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
                 active
                   ? 'bg-teal-950 text-white shadow-sm'
                   : 'text-ink-soft hover:bg-canvas-soft hover:text-teal-950'
@@ -557,7 +557,7 @@ export default function AdminDashboard({
                             adminNotes: (noteDrafts[item.id] ?? '').trim() || null,
                           })
                         }
-                        className="btn-outline-dark !min-h-[42px] !px-4 !py-2 !text-xs shrink-0"
+                        className="btn-outline-dark !min-h-[42px] !px-4 !py-2 !text-xs w-full sm:w-auto shrink-0"
                       >
                         {savedNoticeId === item.id ? (
                           <>

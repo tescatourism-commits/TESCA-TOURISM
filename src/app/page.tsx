@@ -73,7 +73,7 @@ export default async function HomePage() {
 
         <div className="container-ed relative z-10 flex flex-col gap-9 lg:gap-11">
           <div className="max-w-2xl space-y-5">
-            <h1 className="font-editorial text-[44px] sm:text-[60px] lg:text-[74px] font-medium leading-[1.03] tracking-[-0.025em] text-white drop-shadow-sm">
+            <h1 className="font-editorial text-[36px] sm:text-[58px] lg:text-[74px] font-medium leading-[1.04] tracking-[-0.025em] text-white drop-shadow-sm">
               Mountains, beaches &amp; cities — <em className="italic text-amber-400">made easy through tesca.</em>
             </h1>
 
@@ -172,7 +172,7 @@ export default async function HomePage() {
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-7 sm:-left-7 max-w-xs rounded-2xl border border-teal-950/10 bg-white p-5 shadow-[0_18px_40px_-14px_rgba(4,32,34,0.2)]">
+                <div className="mt-4 lg:mt-0 lg:absolute lg:-bottom-7 lg:-left-7 lg:max-w-xs rounded-2xl border border-teal-950/10 bg-white p-5 shadow-[0_18px_40px_-14px_rgba(4,32,34,0.2)]">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-600">
                     Made for Indian Families
                   </p>

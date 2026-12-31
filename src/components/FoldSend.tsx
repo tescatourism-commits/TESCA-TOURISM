@@ -160,6 +160,7 @@ export default function FoldSend({
       style={{
         color,
         width,
+        maxWidth: '100%',
         height,
         borderRadius: Math.min(height / 2, radius),
         fontSize: Math.min(16, Math.max(13, height * 0.285)),

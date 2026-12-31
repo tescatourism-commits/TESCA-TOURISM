@@ -131,6 +131,13 @@
   }
 }
 
+@media (max-width: 639px) {
+  .flex-carousel__caption {
+    top: calc(50% + var(--flex-carousel-half) * var(--flex-carousel-lift, 1) + 14px);
+    gap: 4px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flex-carousel__caption,
   .flex-carousel__title {

@@ -74,7 +74,7 @@ export default function EditorialItinerary({ destinations }: Props) {
 
             <p className="text-sm leading-relaxed text-ink-soft">{active.editorialIntro}</p>
 
-            <div className="grid grid-cols-2 gap-3 rounded-2xl bg-canvas-soft p-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl bg-canvas-soft p-4 text-xs">
               <div>
                 <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-ink-muted">
                   <Calendar className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />

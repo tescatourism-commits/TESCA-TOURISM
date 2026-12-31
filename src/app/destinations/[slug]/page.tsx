@@ -68,7 +68,7 @@ export default async function DestinationDetailPage({
         />
 
         <div className="container-ed relative z-10 space-y-5">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-semibold text-white/75">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/75">
             <Link href="/" className="hover:text-white transition-colors">
               Home
             </Link>
@@ -189,7 +189,7 @@ export default async function DestinationDetailPage({
             </div>
 
             <aside className="lg:col-span-4 lg:sticky lg:top-28">
-              <div className="rounded-[2rem] border border-teal-950/10 bg-white p-7 shadow-[0_24px_60px_-24px_rgba(4,32,34,0.18)] space-y-6">
+              <div className="rounded-[2rem] border border-teal-950/10 bg-white p-5 sm:p-7 shadow-[0_24px_60px_-24px_rgba(4,32,34,0.18)] space-y-6">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-muted">
                     Starting Price

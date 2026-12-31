@@ -15,7 +15,7 @@ const TAB_OPTIONS: { id: TravelTab; label: string; destinations: string[] }[] = 
   },
   {
     id: 'domestic',
-    label: 'Domestic (within India)',
+    label: 'India (Domestic)',
     destinations: ['Shimla & Manali', 'Shimla & Mashobra', 'Kashmir Valley', 'Kerala / Goa (Custom)'],
   },
   {
@@ -74,7 +74,7 @@ export default function HeroTripFinder() {
               role="tab"
               aria-selected={isSelected}
               onClick={() => handleTabChange(tab.id)}
-              className={`min-h-[40px] flex-1 rounded-xl px-3.5 py-2 text-xs sm:text-[13px] font-bold transition-all active:scale-[0.97] cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
+              className={`min-h-[44px] flex-1 rounded-xl px-3 sm:px-3.5 py-2 text-center text-xs sm:text-[13px] font-bold leading-tight transition-all active:scale-[0.97] cursor-pointer sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
                 isSelected
                   ? 'bg-teal-950/92 text-white shadow-sm'
                   : 'text-teal-950/85 hover:bg-white/60 hover:text-teal-950'
