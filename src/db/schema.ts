@@ -30,6 +30,16 @@ export interface StoredItineraryDay {
   highlight: string;
 }
 
+export interface FollowupNoteEntry {
+  id: string;
+  timestamp: string;
+  note: string;
+  outcome: string;
+  nextFollowup: string | null;
+  author: string;
+  editedAt?: string;
+}
+
 export const inquiries = pgTable(
   'inquiries',
   {
@@ -46,6 +56,9 @@ export const inquiries = pgTable(
     notes: text('notes'),
     status: inquiryStatusEnum('status').notNull().default('new'),
     adminNotes: text('admin_notes'),
+    completionReason: text('completion_reason'),
+    nextFollowupDate: text('next_followup_date'),
+    followupHistory: jsonb('followup_history').$type<FollowupNoteEntry[]>().notNull().default([]),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

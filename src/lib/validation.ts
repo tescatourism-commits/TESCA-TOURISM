@@ -47,15 +47,72 @@ export const adminLoginSchema = z
   })
   .strict();
 
+export const FOLLOWUP_OUTCOMES = [
+  'Connected - Interested',
+  'Sent Trip Quote',
+  'Sent Itinerary & Hotels',
+  'Follow-up Scheduled',
+  'No Answer / Busy',
+  'Not Interested / Dropped',
+] as const;
+export type FollowupOutcome = (typeof FOLLOWUP_OUTCOMES)[number];
+
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+export const followupNoteInputSchema = z
+  .object({
+    note: z
+      .string()
+      .trim()
+      .max(1200, 'Note must be 1200 characters or fewer.')
+      .refine((v) => countWords(v) >= 3, {
+        message: 'Follow-up note must contain at least 3 words.',
+      }),
+    outcome: z.enum(FOLLOWUP_OUTCOMES),
+    nextFollowup: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid follow-up date (YYYY-MM-DD).'),
+  })
+  .strict();
+
+export const followupNoteEditSchema = followupNoteInputSchema.extend({
+  id: z.string().trim().min(1, 'Note ID is required.').max(80),
+});
+
+export const bulkDeleteInquiriesSchema = z
+  .object({
+    ids: z
+      .array(z.string().uuid('Invalid inquiry ID.'))
+      .min(1, 'Select at least one lead to delete.')
+      .max(100, 'You can delete up to 100 leads at once.'),
+  })
+  .strict();
+
 export const adminUpdateInquirySchema = z
   .object({
     status: z.enum(INQUIRY_STATUSES).optional(),
     adminNotes: z.string().trim().max(1000).nullable().optional(),
+    completionReason: z.string().trim().max(500).nullable().optional(),
+    addFollowup: followupNoteInputSchema.optional(),
+    editFollowup: followupNoteEditSchema.optional(),
+    deleteFollowupId: z.string().trim().min(1).max(80).optional(),
   })
   .strict()
-  .refine((data) => data.status !== undefined || data.adminNotes !== undefined, {
-    message: 'Provide at least status or adminNotes to update.',
-  });
+  .refine(
+    (data) =>
+      data.status !== undefined ||
+      data.adminNotes !== undefined ||
+      data.completionReason !== undefined ||
+      data.addFollowup !== undefined ||
+      data.editFollowup !== undefined ||
+      data.deleteFollowupId !== undefined,
+    {
+      message: 'Provide at least one field to update.',
+    }
+  );
 
 export const uuidParamSchema = z.string().uuid('Invalid ID.');
 

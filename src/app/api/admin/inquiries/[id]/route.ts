@@ -44,6 +44,9 @@ export async function PATCH(
     }
     return NextResponse.json({ item: updated });
   } catch (err) {
+    if (err instanceof Error && err.message === 'FOLLOWUP_NOT_FOUND') {
+      return NextResponse.json({ error: 'Follow-up note not found.' }, { status: 404 });
+    }
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
       return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
     }

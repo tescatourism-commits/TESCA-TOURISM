@@ -1,8 +1,10 @@
 import crypto from 'node:crypto';
-import { and, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm';
 import { getDb, hasDatabaseUrl } from '@/db';
-import { inquiries, type InquiryRow } from '@/db/schema';
-import type { InquiryFields, InquiryStatusValue } from './validation';
+import { inquiries, type FollowupNoteEntry, type InquiryRow } from '@/db/schema';
+import type { FollowupOutcome, InquiryFields, InquiryStatusValue } from './validation';
+
+export type { FollowupNoteEntry };
 
 export interface InquiryRecord {
   id: string;
@@ -18,6 +20,9 @@ export interface InquiryRecord {
   notes: string | null;
   status: InquiryStatusValue;
   adminNotes: string | null;
+  completionReason: string | null;
+  nextFollowupDate: string | null;
+  followupHistory: FollowupNoteEntry[];
   createdAt: string;
   updatedAt: string;
 }
@@ -45,6 +50,9 @@ function rowToRecord(row: InquiryRow): InquiryRecord {
     notes: row.notes,
     status: row.status,
     adminNotes: row.adminNotes,
+    completionReason: row.completionReason ?? null,
+    nextFollowupDate: row.nextFollowupDate ?? null,
+    followupHistory: Array.isArray(row.followupHistory) ? row.followupHistory : [],
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -94,6 +102,9 @@ export async function createInquiry(
       notes: input.notes ? input.notes : null,
       status: 'new',
       adminNotes: null,
+      completionReason: null,
+      nextFollowupDate: null,
+      followupHistory: [],
       createdAt: now,
       updatedAt: now,
     };
@@ -201,9 +212,76 @@ export async function listInquiries(params: ListInquiriesParams = {}): Promise<I
   return rows.map(rowToRecord);
 }
 
+export interface UpdateInquiryPatch {
+  status?: InquiryStatusValue;
+  adminNotes?: string | null;
+  completionReason?: string | null;
+  addFollowup?: {
+    note: string;
+    outcome: FollowupOutcome;
+    nextFollowup: string;
+  };
+  editFollowup?: {
+    id: string;
+    note: string;
+    outcome: FollowupOutcome;
+    nextFollowup: string;
+  };
+  deleteFollowupId?: string;
+}
+
+function applyFollowupPatch(
+  currentHistory: FollowupNoteEntry[],
+  currentNextDate: string | null,
+  patch: UpdateInquiryPatch
+): { history: FollowupNoteEntry[]; nextFollowupDate: string | null; touched: boolean } {
+  let history = [...currentHistory];
+  let nextFollowupDate = currentNextDate;
+  let touched = false;
+
+  if (patch.addFollowup) {
+    history.unshift({
+      id: crypto.randomUUID(),
+      timestamp: new Date().toISOString(),
+      note: patch.addFollowup.note,
+      outcome: patch.addFollowup.outcome,
+      nextFollowup: patch.addFollowup.nextFollowup || null,
+      author: 'Advisor',
+    });
+    nextFollowupDate = patch.addFollowup.nextFollowup || nextFollowupDate;
+    touched = true;
+  }
+
+  if (patch.editFollowup) {
+    const idx = history.findIndex((item) => item.id === patch.editFollowup!.id);
+    if (idx === -1) {
+      throw new Error('FOLLOWUP_NOT_FOUND');
+    }
+    history[idx] = {
+      ...history[idx],
+      note: patch.editFollowup.note,
+      outcome: patch.editFollowup.outcome,
+      nextFollowup: patch.editFollowup.nextFollowup || null,
+      editedAt: new Date().toISOString(),
+    };
+    const latestWithDate = history.find((item) => item.nextFollowup);
+    nextFollowupDate = latestWithDate?.nextFollowup ?? null;
+    touched = true;
+  }
+
+  if (patch.deleteFollowupId) {
+    history = history.filter((item) => item.id !== patch.deleteFollowupId);
+    const latestWithDate = history.find((item) => item.nextFollowup);
+    nextFollowupDate = latestWithDate?.nextFollowup ?? null;
+    touched = true;
+  }
+
+  return { history, nextFollowupDate, touched };
+}
+
 export async function updateInquiry(
   id: string,
-  patch: { status?: InquiryStatusValue; adminNotes?: string | null }
+  patch: UpdateInquiryPatch
 ): Promise<InquiryRecord | null> {
   const mode = getStorageMode();
   if (mode === 'unconfigured') {
@@ -214,24 +292,96 @@ export async function updateInquiry(
     const store = getMemoryStore();
     const target = store.find((item) => item.id === id);
     if (!target) return null;
-    if (patch.status !== undefined) target.status = patch.status;
+    if (patch.status !== undefined) {
+      target.status = patch.status;
+      if (patch.status !== 'booked' && patch.status !== 'archived' && patch.completionReason === undefined) {
+        target.completionReason = null;
+      }
+    }
     if (patch.adminNotes !== undefined) target.adminNotes = patch.adminNotes;
+    if (patch.completionReason !== undefined) target.completionReason = patch.completionReason;
+    const fp = applyFollowupPatch(target.followupHistory ?? [], target.nextFollowupDate ?? null, patch);
+    if (fp.touched) {
+      target.followupHistory = fp.history;
+      target.nextFollowupDate = fp.nextFollowupDate;
+    }
     target.updatedAt = new Date().toISOString();
-    return target;
+    return { ...target };
   }
 
   const db = getDb();
+  let followupUpdate: { followupHistory?: FollowupNoteEntry[]; nextFollowupDate?: string | null } = {};
+
+  if (patch.addFollowup || patch.editFollowup || patch.deleteFollowupId) {
+    const [existing] = await db
+      .select({
+        followupHistory: inquiries.followupHistory,
+        nextFollowupDate: inquiries.nextFollowupDate,
+      })
+      .from(inquiries)
+      .where(eq(inquiries.id, id))
+      .limit(1);
+
+    if (!existing) return null;
+    const fp = applyFollowupPatch(
+      Array.isArray(existing.followupHistory) ? existing.followupHistory : [],
+      existing.nextFollowupDate ?? null,
+      patch
+    );
+    followupUpdate = {
+      followupHistory: fp.history,
+      nextFollowupDate: fp.nextFollowupDate,
+    };
+  }
+
+  const clearReason =
+    patch.status !== undefined &&
+    patch.status !== 'booked' &&
+    patch.status !== 'archived' &&
+    patch.completionReason === undefined;
+
   const [updated] = await db
     .update(inquiries)
     .set({
       ...(patch.status !== undefined ? { status: patch.status } : {}),
       ...(patch.adminNotes !== undefined ? { adminNotes: patch.adminNotes } : {}),
+      ...(patch.completionReason !== undefined
+        ? { completionReason: patch.completionReason }
+        : clearReason
+        ? { completionReason: null }
+        : {}),
+      ...followupUpdate,
       updatedAt: new Date(),
     })
     .where(eq(inquiries.id, id))
     .returning();
 
   return updated ? rowToRecord(updated) : null;
+}
+
+export async function deleteInquiriesBulk(ids: string[]): Promise<number> {
+  const mode = getStorageMode();
+  if (mode === 'unconfigured') {
+    throw new Error('STORAGE_UNCONFIGURED');
+  }
+
+  if (ids.length === 0) return 0;
+
+  if (mode === 'memory') {
+    const idSet = new Set(ids);
+    const store = getMemoryStore();
+    const before = store.length;
+    globalForMemory.__tescaDevInquiries = store.filter((item) => !idSet.has(item.id));
+    return before - globalForMemory.__tescaDevInquiries.length;
+  }
+
+  const db = getDb();
+  const deleted = await db
+    .delete(inquiries)
+    .where(inArray(inquiries.id, ids))
+    .returning({ id: inquiries.id });
+
+  return deleted.length;
 }
 
 export async function deleteInquiry(id: string): Promise<boolean> {
