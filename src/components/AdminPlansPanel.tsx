@@ -17,6 +17,7 @@ import AnimatedDropdown from './AnimatedDropdown';
 import ConfirmAlertDialog from './ConfirmAlertDialog';
 import type { ManagedDestination } from '@/lib/content-store';
 import type { ItineraryDay } from '@/data/destinations';
+import { compressImageUnder1MB, formatFileSize } from '@/lib/compress-image';
 import { destinationInputSchema, slugifyPlanName } from '@/lib/validation';
 
 function emptyPlan(): ManagedDestination {
@@ -236,11 +237,20 @@ export default function AdminPlansPanel() {
   };
 
   const handleUploadImage = async (file: File) => {
-    setUploading(true);
     setError(null);
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setError('Please choose a PNG, JPG, or WebP photo.');
+      return;
+    }
+    if (file.size === 0 || file.size > 15 * 1024 * 1024) {
+      setError('Photo must be smaller than 15 MB.');
+      return;
+    }
+    setUploading(true);
     try {
+      const compressed = await compressImageUnder1MB(file);
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', compressed.file);
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
@@ -249,7 +259,11 @@ export default function AdminPlansPanel() {
       }
       setEditing((prev) => (prev ? { ...prev, image: data.url! } : prev));
       clearFieldError('image');
-      setNotice('Photo uploaded successfully.');
+      setNotice(
+        compressed.wasCompressed
+          ? `Photo uploaded & auto-compressed (${formatFileSize(compressed.originalBytes)} → ${formatFileSize(compressed.compressedBytes)}).`
+          : 'Photo uploaded successfully.'
+      );
     } catch {
       setError('Network error uploading photo.');
     } finally {
@@ -799,7 +813,7 @@ export default function AdminPlansPanel() {
               <div className="sm:col-span-8 space-y-3.5">
                 <label className="btn-outline-dark !min-h-[40px] !px-4 !py-2 !text-xs cursor-pointer w-fit">
                   <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                  {uploading ? 'Uploading...' : 'Upload Photo (PNG / JPG / WebP, max 5 MB)'}
+                  {uploading ? 'Uploading...' : 'Upload Photo (Auto-compressed under 1 MB)'}
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"

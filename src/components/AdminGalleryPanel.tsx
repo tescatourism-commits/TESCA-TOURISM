@@ -14,34 +14,15 @@ import {
 } from 'lucide-react';
 import ConfirmAlertDialog from './ConfirmAlertDialog';
 import type { GalleryImageRecord } from '@/lib/content-store';
+import { compressImageUnder1MB, formatFileSize } from '@/lib/compress-image';
 import { galleryImageCreateSchema } from '@/lib/validation';
 
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_INPUT_BYTES = 15 * 1024 * 1024; // Accept up to 15 MB raw; auto-compressed < 1 MB before upload
 
 function clampDim(val: number, fallback: number): number {
   if (!Number.isFinite(val) || val <= 0) return fallback;
   return Math.max(100, Math.min(6000, Math.round(val)));
-}
-
-function readImageDimensions(file: File): Promise<{ width: number; height: number }> {
-  return new Promise((resolve) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const dims = {
-        width: clampDim(img.naturalWidth, 800),
-        height: clampDim(img.naturalHeight, 600),
-      };
-      URL.revokeObjectURL(objectUrl);
-      resolve(dims);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve({ width: 800, height: 600 });
-    };
-    img.src = objectUrl;
-  });
 }
 
 export default function AdminGalleryPanel() {
@@ -135,10 +116,10 @@ export default function AdminGalleryPanel() {
       }));
       return;
     }
-    if (file.size === 0 || file.size > MAX_BYTES) {
+    if (file.size === 0 || file.size > MAX_INPUT_BYTES) {
       setFieldErrors((prev) => ({
         ...prev,
-        img: 'Photo must be smaller than 5 MB.',
+        img: 'Photo must be smaller than 15 MB.',
       }));
       return;
     }
@@ -146,18 +127,21 @@ export default function AdminGalleryPanel() {
     setUploading(true);
     setFieldErrors((prev) => ({ ...prev, img: undefined }));
     try {
-      const dimsPromise = readImageDimensions(file);
+      const compressed = await compressImageUnder1MB(file);
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', compressed.file);
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
         setError(data.error ?? 'Upload failed. Please try again.');
         return;
       }
-      const dims = await dimsPromise;
       setImg(data.url);
-      setMeta((prev) => ({ ...prev, width: dims.width, height: dims.height }));
+      setMeta((prev) => ({
+        ...prev,
+        width: clampDim(compressed.width, 800),
+        height: clampDim(compressed.height, 600),
+      }));
       if (!title.trim()) {
         const cleanName = file.name
           .replace(/\.[^.]+$/, '')
@@ -169,7 +153,11 @@ export default function AdminGalleryPanel() {
           setFieldErrors((prev) => ({ ...prev, title: undefined }));
         }
       }
-      setNotice('Photo uploaded! Enter a title and click Save.');
+      setNotice(
+        compressed.wasCompressed
+          ? `Photo uploaded & auto-compressed (${formatFileSize(compressed.originalBytes)} → ${formatFileSize(compressed.compressedBytes)})!`
+          : 'Photo uploaded! Enter a title and click Save.'
+      );
     } catch {
       setError('Network error uploading photo.');
     } finally {
@@ -380,7 +368,7 @@ export default function AdminGalleryPanel() {
                     Click to upload a photo
                   </p>
                   <p className="text-xs text-ink-muted">
-                    or drag and drop • PNG, JPG or WebP (max 5 MB)
+                    or drag and drop • PNG, JPG or WebP (auto-compressed under 1 MB)
                   </p>
                 </div>
               )}

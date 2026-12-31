@@ -78,6 +78,7 @@ export default function DestinationExplorer({ destinations, initialFilter = 'all
                 width={800}
                 height={600}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-teal-950/65 via-transparent to-teal-950/15" />
