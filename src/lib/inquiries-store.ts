@@ -233,3 +233,26 @@ export async function updateInquiry(
 
   return updated ? rowToRecord(updated) : null;
 }
+
+export async function deleteInquiry(id: string): Promise<boolean> {
+  const mode = getStorageMode();
+  if (mode === 'unconfigured') {
+    throw new Error('STORAGE_UNCONFIGURED');
+  }
+
+  if (mode === 'memory') {
+    const store = getMemoryStore();
+    const idx = store.findIndex((item) => item.id === id);
+    if (idx === -1) return false;
+    store.splice(idx, 1);
+    return true;
+  }
+
+  const db = getDb();
+  const [deleted] = await db
+    .delete(inquiries)
+    .where(eq(inquiries.id, id))
+    .returning({ id: inquiries.id });
+
+  return Boolean(deleted);
+}

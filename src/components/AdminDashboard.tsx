@@ -13,9 +13,11 @@ import {
   Map as MapIcon,
   RefreshCw,
   Search,
+  Trash2,
 } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
 import AnimatedDropdown from './AnimatedDropdown';
+import ConfirmAlertDialog from './ConfirmAlertDialog';
 import AdminPlansPanel from './AdminPlansPanel';
 import AdminGalleryPanel from './AdminGalleryPanel';
 import type { InquiryRecord, StorageMode } from '@/lib/inquiries-store';
@@ -196,6 +198,31 @@ export default function AdminDashboard({
       }, 2000);
     } catch {
       setFetchError('Network error saving update.');
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const deleteInquiryById = async (id: string) => {
+    setSavingId(id);
+    setFetchError(null);
+    try {
+      const res = await fetch(`/api/admin/inquiries/${id}`, {
+        method: 'DELETE',
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setFetchError(data.error ?? 'Failed to delete lead.');
+        return;
+      }
+      setItems((prev) => prev.filter((it) => it.id !== id));
+      setNoteDrafts((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    } catch {
+      setFetchError('Network error deleting lead.');
     } finally {
       setSavingId(null);
     }
@@ -536,6 +563,16 @@ export default function AdminDashboard({
                           <WhatsAppIcon className="h-4 w-4 shrink-0" />
                           WhatsApp
                         </a>
+                        <ConfirmAlertDialog
+                          title={`Delete lead for ${item.fullName}?`}
+                          description={`This will permanently remove the ${item.destination} inquiry (+91 ${item.phone}) from your leads database. This action cannot be undone.`}
+                          confirmLabel="Delete Lead"
+                          triggerDisabled={isSaving}
+                          triggerAriaLabel={`Delete lead for ${item.fullName}`}
+                          triggerClassName="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-red-200 bg-white text-red-600 transition hover:bg-red-50 hover:border-red-300 active:scale-[0.95] disabled:opacity-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                          trigger={<Trash2 className="h-4 w-4" aria-hidden="true" />}
+                          onConfirm={() => deleteInquiryById(item.id)}
+                        />
                       </div>
                     </div>
 

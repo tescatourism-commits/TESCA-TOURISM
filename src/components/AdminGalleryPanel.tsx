@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import ConfirmAlertDialog from './ConfirmAlertDialog';
 import type { GalleryImageRecord } from '@/lib/content-store';
 import { galleryImageCreateSchema } from '@/lib/validation';
 
@@ -21,7 +22,6 @@ export default function AdminGalleryPanel() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const [editingId, setEditingId] = useState<string | 'new' | null>(null);
   const [draft, setDraft] = useState({
@@ -194,7 +194,6 @@ export default function AdminGalleryPanel() {
         setError('Failed to remove photo.');
         return;
       }
-      setConfirmDeleteId(null);
       setNotice('Photo removed from gallery.');
       await loadGallery();
     } catch {
@@ -463,24 +462,15 @@ export default function AdminGalleryPanel() {
                     <Pencil className="h-3 w-3" aria-hidden="true" />
                     Edit
                   </button>
-                  {confirmDeleteId === item.id ? (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(item.id)}
-                      className="rounded-full bg-red-600 px-3 py-1.5 text-[11px] font-bold text-white cursor-pointer"
-                    >
-                      Sure?
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(item.id)}
-                      aria-label={`Delete ${item.title}`}
-                      className="inline-flex h-[36px] w-[36px] items-center justify-center rounded-full border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
+                  <ConfirmAlertDialog
+                    title={`Delete "${item.title}"?`}
+                    description="This photo will be removed from the gallery page and database. This action cannot be undone."
+                    confirmLabel="Delete Photo"
+                    triggerAriaLabel={`Delete ${item.title}`}
+                    triggerClassName="inline-flex h-[36px] w-[36px] items-center justify-center rounded-full border border-red-200 bg-white text-red-600 transition hover:bg-red-50 hover:border-red-300 active:scale-[0.95] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                    trigger={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                    onConfirm={() => handleDelete(item.id)}
+                  />
                 </div>
               </div>
             </article>

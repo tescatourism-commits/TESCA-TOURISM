@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isAdminAuthenticated, isSameOriginRequest } from '@/lib/auth';
-import { updateInquiry } from '@/lib/inquiries-store';
+import { updateInquiry, deleteInquiry } from '@/lib/inquiries-store';
 import { adminUpdateInquirySchema, uuidParamSchema } from '@/lib/validation';
 
 export const runtime = 'nodejs';
@@ -49,5 +49,37 @@ export async function PATCH(
     }
     console.error('[api/admin/inquiries/[id]] Error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to update inquiry.' }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: 'Invalid origin.' }, { status: 403 });
+  }
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const parsedId = uuidParamSchema.safeParse(id);
+  if (!parsedId.success) {
+    return NextResponse.json({ error: 'Invalid inquiry ID.' }, { status: 400 });
+  }
+
+  try {
+    const ok = await deleteInquiry(parsedId.data);
+    if (!ok) {
+      return NextResponse.json({ error: 'Inquiry not found.' }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
+      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+    }
+    console.error('[api/admin/inquiries/[id]] DELETE error:', err instanceof Error ? err.message : 'unknown');
+    return NextResponse.json({ error: 'Failed to delete inquiry.' }, { status: 500 });
   }
 }

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import AnimatedDropdown from './AnimatedDropdown';
+import ConfirmAlertDialog from './ConfirmAlertDialog';
 import type { ManagedDestination } from '@/lib/content-store';
 import type { ItineraryDay } from '@/data/destinations';
 import { destinationInputSchema, slugifyPlanName } from '@/lib/validation';
@@ -173,7 +174,6 @@ export default function AdminPlansPanel() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(null);
 
   const loadPlans = useCallback(async () => {
     setLoading(true);
@@ -414,7 +414,6 @@ export default function AdminPlansPanel() {
         setError(data.error ?? 'Failed to delete trip plan.');
         return;
       }
-      setConfirmDeleteSlug(null);
       setNotice('Trip plan deleted.');
       await loadPlans();
     } catch {
@@ -1140,33 +1139,15 @@ export default function AdminPlansPanel() {
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     Edit
                   </button>
-                  {confirmDeleteSlug === plan.slug ? (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(plan.slug)}
-                        className="rounded-full bg-red-600 px-3 py-2 text-[11px] font-bold text-white cursor-pointer"
-                      >
-                        Confirm
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteSlug(null)}
-                        className="rounded-full border border-teal-950/15 px-3 py-2 text-[11px] font-semibold cursor-pointer"
-                      >
-                        No
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteSlug(plan.slug)}
-                      aria-label={`Delete ${plan.name}`}
-                      className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
+                  <ConfirmAlertDialog
+                    title={`Delete "${plan.name}"?`}
+                    description={`This permanently removes the ${plan.name} trip plan (${plan.duration}) from the website and database. This action cannot be undone.`}
+                    confirmLabel="Delete Plan"
+                    triggerAriaLabel={`Delete ${plan.name}`}
+                    triggerClassName="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-red-200 bg-white text-red-600 transition hover:bg-red-50 hover:border-red-300 active:scale-[0.95] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                    trigger={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                    onConfirm={() => handleDelete(plan.slug)}
+                  />
                 </div>
               </div>
             </article>
