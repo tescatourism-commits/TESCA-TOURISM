@@ -8,7 +8,10 @@ export default function PublicChrome({ children }: { children: ReactNode }) {
   const [onAdminHost, setOnAdminHost] = useState(false);
 
   useEffect(() => {
-    setOnAdminHost(window.location.hostname.toLowerCase().startsWith('admin.'));
+    const h = window.location.hostname.toLowerCase();
+    setOnAdminHost(
+      h.startsWith('admin.') || (h.startsWith('admin-') && h.endsWith('.vercel.app'))
+    );
   }, []);
 
   if (onAdminHost || pathname.startsWith('/admin')) {

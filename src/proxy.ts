@@ -10,7 +10,8 @@ function isAdminHost(hostname: string): boolean {
   return (
     hostname === 'admin.tescatourism.com' ||
     hostname === 'admin.localhost' ||
-    hostname.startsWith('admin.')
+    hostname.startsWith('admin.') ||
+    (hostname.startsWith('admin-') && hostname.endsWith('.vercel.app'))
   );
 }
 
