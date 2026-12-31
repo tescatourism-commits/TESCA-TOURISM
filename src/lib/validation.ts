@@ -1,0 +1,194 @@
+import { z } from 'zod';
+
+export const INQUIRY_STATUSES = ['new', 'contacted', 'quoted', 'booked', 'archived'] as const;
+export type InquiryStatusValue = (typeof INQUIRY_STATUSES)[number];
+
+export const TRAVEL_TYPES = [
+  'Family Holiday',
+  'Honeymoon',
+  'Friends / Group',
+  'Corporate / MICE',
+] as const;
+
+export const inquirySchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, 'Please enter your full name (at least 2 characters).')
+      .max(80, 'Name must be 80 characters or fewer.'),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number.'),
+    email: z
+      .string()
+      .trim()
+      .email('Enter a valid email address.')
+      .max(120)
+      .optional()
+      .or(z.literal('')),
+    destination: z.string().trim().min(2, 'Please select a destination.').max(120),
+    travelType: z.enum(TRAVEL_TYPES),
+    travelMonth: z.string().trim().min(2, 'Please choose an approximate month.').max(60),
+    travelers: z.string().trim().min(1, 'Please select number of travelers.').max(40),
+    budget: z.string().trim().min(1).max(60),
+    notes: z.string().trim().max(500, 'Notes must be 500 characters or fewer.').optional(),
+    idempotencyKey: z.string().trim().uuid().optional(),
+  })
+  .strict();
+
+export type InquiryFields = z.infer<typeof inquirySchema>;
+
+export const adminLoginSchema = z
+  .object({
+    email: z.string().trim().email('Enter a valid email address.').max(120),
+    password: z.string().min(1, 'Password is required.').max(200),
+  })
+  .strict();
+
+export const adminUpdateInquirySchema = z
+  .object({
+    status: z.enum(INQUIRY_STATUSES).optional(),
+    adminNotes: z.string().trim().max(1000).nullable().optional(),
+  })
+  .strict()
+  .refine((data) => data.status !== undefined || data.adminNotes !== undefined, {
+    message: 'Provide at least status or adminNotes to update.',
+  });
+
+export const uuidParamSchema = z.string().uuid('Invalid ID.');
+
+function isSafeImageOrPathUrl(val: string, allowRelative = true): boolean {
+  const trimmed = val.trim();
+  if (allowRelative && trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return true;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export const safeImageUrlSchema = z
+  .string()
+  .trim()
+  .min(1, 'Image URL is required.')
+  .max(500)
+  .refine((v) => isSafeImageOrPathUrl(v, true), {
+    message: 'Use a relative path (/images/... or /uploads/...) or an https:// URL.',
+  });
+
+export const safeLinkUrlSchema = z
+  .string()
+  .trim()
+  .min(1, 'Link URL is required (e.g. /destinations).')
+  .max(300)
+  .refine((v) => isSafeImageOrPathUrl(v, true), {
+    message: 'Use a relative path (/destinations/...) or an https:// URL.',
+  });
+
+export const slugSchema = z
+  .string()
+  .trim()
+  .min(2, 'Slug must be at least 2 characters.')
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers, and hyphens only.');
+
+export function slugifyPlanName(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+}
+
+export const itineraryDaySchema = z
+  .object({
+    day: z.string().trim().min(1, 'Day label is required (e.g. Day 01).').max(30),
+    title: z.string().trim().min(2, 'Day title is required.').max(120),
+    summary: z.string().trim().min(4, 'Write a short summary for this day.').max(800),
+    highlight: z.string().trim().min(2, 'Top spot / highlight is required.').max(160),
+  })
+  .strict();
+
+export const destinationInputSchema = z
+  .object({
+    slug: z.string().trim().max(80).optional().default(''),
+    name: z.string().trim().min(2, 'Plan name must be at least 2 characters.').max(80),
+    regionLabel: z.string().trim().min(2, 'Region label is required.').max(80),
+    country: z.string().trim().min(2, 'Country is required.').max(60),
+    category: z.enum(['domestic', 'international']),
+    featured: z.boolean().optional().default(false),
+    eyebrow: z.string().trim().min(1, 'Badge label is required.').max(80).default('Popular Trip'),
+    tagline: z.string().trim().min(4, 'Short tagline must be at least 4 characters.').max(240),
+    duration: z.string().trim().min(2, 'Duration is required (e.g. 5 Nights / 6 Days).').max(60),
+    priceFrom: z
+      .string()
+      .trim()
+      .min(1, 'Starting price is required.')
+      .max(40)
+      .regex(/\d/, 'Include a number in the price (e.g. ₹24,999).'),
+    priceNote: z.string().trim().min(2, 'Price note is required.').max(160),
+    bestSeason: z.string().trim().min(2, 'Best season is required.').max(80),
+    visaStatus: z.string().trim().min(2, 'Visa status is required.').max(100),
+    idealFor: z.array(z.string().trim().min(1).max(40)).max(12),
+    image: safeImageUrlSchema,
+    imageAlt: z.string().trim().min(2, 'Photo description is required.').max(200),
+    editorialIntro: z.string().trim().min(10, 'Overview should be at least 10 characters.').max(1200),
+    highlights: z.array(z.string().trim().min(2, 'Each highlight needs at least 2 characters.').max(240)).max(20),
+    inclusions: z.array(z.string().trim().min(2, 'Each inclusion needs at least 2 characters.').max(240)).max(20),
+    exclusions: z.array(z.string().trim().min(2, 'Each exclusion needs at least 2 characters.').max(240)).max(20),
+    itinerary: z.array(itineraryDaySchema).min(1, 'Add at least one day to the plan.').max(25),
+    sortOrder: z.number().int().min(0, 'Order must be 0 or higher.').max(9999).optional().default(0),
+  })
+  .strict()
+  .transform((data, ctx) => {
+    const resolvedSlug = data.slug ? data.slug : slugifyPlanName(data.name);
+    const slugCheck = slugSchema.safeParse(resolvedSlug);
+    if (!slugCheck.success) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['slug'],
+        message: slugCheck.error.issues[0]?.message ?? 'Invalid URL slug.',
+      });
+      return z.NEVER;
+    }
+    return { ...data, slug: slugCheck.data };
+  });
+
+export const galleryImageCreateSchema = z
+  .object({
+    img: safeImageUrlSchema,
+    title: z.string().trim().min(2, 'Title is required.').max(80),
+    description: z.string().trim().min(1, 'Location / subtitle is required.').max(120),
+    url: safeLinkUrlSchema.default('/destinations'),
+    width: z.number().int('Width must be a whole number.').min(100, 'Width must be at least 100 px.').max(6000, 'Width must be 6000 px or less.').optional().default(800),
+    height: z.number().int('Height must be a whole number.').min(100, 'Height must be at least 100 px.').max(6000, 'Height must be 6000 px or less.').optional().default(600),
+    sortOrder: z.number().int('Order must be a whole number.').min(0, 'Order must be 0 or higher.').max(9999).optional().default(0),
+  })
+  .strict();
+
+export const galleryImageUpdateSchema = galleryImageCreateSchema.partial().refine(
+  (data) => Object.keys(data).length > 0,
+  { message: 'Provide at least one field to update.' }
+);
+
+export function formatInquirySummary(d: Omit<InquiryFields, 'idempotencyKey'>): string {
+  return [
+    `Hi TESCA Tourism, I'd like a custom trip quote.`,
+    `Name: ${d.fullName}`,
+    `Mobile: +91 ${d.phone}`,
+    d.email ? `Email: ${d.email}` : '',
+    `Destination: ${d.destination}`,
+    `Style: ${d.travelType}`,
+    `When: ${d.travelMonth} | Travelers: ${d.travelers}`,
+    `Target Budget: ${d.budget}`,
+    d.notes ? `Notes: ${d.notes}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
