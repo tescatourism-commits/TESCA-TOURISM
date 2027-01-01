@@ -3,11 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, Phone, Search, X } from 'lucide-react';
+import { Phone, Search } from 'lucide-react';
 import NavbarSearchDialog from './NavbarSearchDialog';
+import StaggeredMenu, { StaggeredBurgerIcon } from './StaggeredMenu';
 import { NAV_LINKS, SITE, buildWhatsAppUrl } from '@/data/site';
 
 const TRANSPARENT_PREFIXES = ['/destinations/'];
+const STAGGERED_ITEMS = NAV_LINKS.map((link) => ({
+  label: link.label,
+  href: link.href,
+  ariaLabel: `Go to ${link.label}`,
+}));
 
 export default function Navbar() {
   const pathname = usePathname() || '/';
@@ -21,6 +27,9 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const desktopSearchBtnRef = useRef<HTMLButtonElement>(null);
   const mobileSearchBtnRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuBtnRef = useRef<HTMLButtonElement>(null);
+
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   const openSearch = () => {
     setDrawerOpen(false);
@@ -47,7 +56,6 @@ export default function Navbar() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDrawerOpen(false);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setDrawerOpen(false);
@@ -188,6 +196,7 @@ export default function Navbar() {
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
+            ref={mobileMenuBtnRef}
             type="button"
             onClick={() => setDrawerOpen((prev) => !prev)}
             aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -197,59 +206,44 @@ export default function Navbar() {
               useSolid ? 'glass-nav-pill-solid text-teal-950' : 'glass-nav-pill-clear text-white'
             }`}
           >
-            {drawerOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
+            <StaggeredBurgerIcon open={drawerOpen} />
           </button>
         </div>
       </div>
-
-      {drawerOpen && (
-        <div
-          id="mobile-drawer"
-          className="lg:hidden mx-auto mt-2.5 max-w-[1280px] rounded-[2rem] glass-panel text-ink overflow-hidden glass-enter"
-        >
-          <nav aria-label="Mobile Navigation" className="flex flex-col gap-1 p-5">
-            {NAV_LINKS.map((link) => {
-              const active =
-                link.href === '/'
-                  ? cleanPath === '/'
-                  : cleanPath.startsWith(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`rounded-xl px-4 py-3 text-[15px] font-semibold transition-colors min-h-[44px] flex items-center justify-between ${
-                    active ? 'bg-teal-600 text-white' : 'text-ink hover:bg-teal-50'
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  <span aria-hidden="true" className={active ? 'text-white' : 'text-ink-muted'}>
-                    →
-                  </span>
-                </Link>
-              );
-            })}
-            <div className="mt-4 pt-4 border-t border-teal-950/10 flex flex-col gap-2.5">
-              <a href={`tel:+91${SITE.phoneRaw}`} className="btn-outline-dark w-full justify-center">
-                Call {SITE.phoneDisplay}
-              </a>
-              <a
-                href={quickWa}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-whatsapp w-full justify-center"
-              >
-                WhatsApp Travel Desk
-              </a>
-            </div>
-          </nav>
-        </div>
-      )}
       </header>
+      <StaggeredMenu
+        id="mobile-drawer"
+        open={drawerOpen}
+        onClose={closeDrawer}
+        items={STAGGERED_ITEMS}
+        activePath={cleanPath}
+        socialItems={SITE.social}
+        displaySocials={true}
+        displayItemNumbering={true}
+        colors={['#042022', '#067779']}
+        accentColor="#F08A00"
+        closeOnClickAway={true}
+        triggerRef={mobileMenuBtnRef}
+        footerActions={
+          <>
+            <a
+              href={quickWa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-whatsapp w-full justify-center min-h-[48px]"
+            >
+              WhatsApp Travel Desk
+            </a>
+            <a
+              href={`tel:+91${SITE.phoneRaw}`}
+              className="btn-outline-dark w-full justify-center min-h-[48px]"
+            >
+              <Phone className="h-4 w-4 text-amber-500 shrink-0" aria-hidden="true" />
+              Call {SITE.phoneDisplay}
+            </a>
+          </>
+        }
+      />
       <NavbarSearchDialog open={searchOpen} onClose={closeSearch} />
     </>
   );

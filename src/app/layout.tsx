@@ -12,6 +12,7 @@ import { SITE } from '@/data/site';
 import '@/styles/flex-carousel.css';
 import '@/styles/masonry.css';
 import '@/styles/fold-send.css';
+import '@/styles/staggered-menu.css';
 import './globals.css';
 
 const fraunces = Fraunces({

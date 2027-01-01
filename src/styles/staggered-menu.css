@@ -1,0 +1,331 @@
+/* ─── StaggeredMenu (TESCA Tourism Mobile & Tablet Drawer) ─── */
+
+.sm-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 45;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sm-root[data-open] {
+  pointer-events: auto;
+}
+
+/* Tablet+ dimmed scrim for click-away close */
+.sm-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 32, 34, 0.36);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sm-root[data-open] .sm-backdrop {
+  pointer-events: auto;
+}
+
+/* Layered sweep curtains */
+.sm-prelayers {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sm-prelayer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
+}
+
+/* Main Bone White drawer panel */
+.sm-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  background: linear-gradient(165deg, #faf9f6 0%, #f2f8f8 100%);
+  box-shadow: -20px 0 60px -20px rgba(4, 32, 34, 0.28);
+  z-index: 3;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
+  pointer-events: auto;
+}
+
+/* Tablet drawer width */
+@media (min-width: 640px) {
+  .sm-prelayers,
+  .sm-panel {
+    width: clamp(360px, 56vw, 460px);
+  }
+
+  .sm-panel {
+    border-left: 1px solid rgba(4, 32, 34, 0.08);
+  }
+}
+
+.sm-panel-inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding:
+    calc(6rem + env(safe-area-inset-top))
+    max(1.25rem, env(safe-area-inset-right))
+    calc(1.5rem + env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+}
+
+@media (min-width: 640px) {
+  .sm-panel-inner {
+    padding:
+      calc(6.5rem + env(safe-area-inset-top))
+      2rem
+      calc(2rem + env(safe-area-inset-bottom))
+      2rem;
+  }
+}
+
+.sm-nav {
+  width: 100%;
+}
+
+.sm-panel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sm-panel-itemWrap {
+  border-bottom: 1px solid rgba(4, 32, 34, 0.09);
+}
+
+.sm-panel-itemWrap:first-child {
+  border-top: 1px solid rgba(4, 32, 34, 0.09);
+}
+
+.sm-panel-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.85rem 0.25rem;
+  text-decoration: none;
+  color: var(--color-ink, #132022);
+  transition: color 200ms ease, padding-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sm-panel-item:hover,
+.sm-panel-item:focus-visible {
+  color: var(--color-teal-600, #067779);
+  padding-left: 0.35rem;
+}
+
+.sm-panel-item:focus-visible {
+  outline: 2px solid var(--sm-accent, #f08a00);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+.sm-panel-item.is-active {
+  color: var(--color-teal-600, #067779);
+}
+
+.sm-item-clip {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  min-width: 0;
+}
+
+.sm-panel-itemLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 7.6vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: 0% 100%;
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .sm-panel-itemLabel {
+    font-size: clamp(2.1rem, 4.2vw, 2.65rem);
+  }
+}
+
+.sm-active-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background-color: var(--sm-accent, #f08a00);
+  flex-shrink: 0;
+}
+
+.sm-panel-itemNumber {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sm-accent, #f08a00);
+  flex-shrink: 0;
+  user-select: none;
+  will-change: opacity, transform;
+}
+
+.sm-panel-item.is-active .sm-panel-itemNumber {
+  color: var(--color-teal-600, #067779);
+}
+
+/* Footer actions + socials */
+.sm-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  margin-top: auto;
+}
+
+.sm-footer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sm-socials {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(4, 32, 34, 0.09);
+}
+
+.sm-socials-title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-teal-700, #055e60);
+}
+
+.sm-socials-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.sm-socials-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-ink, #132022);
+  text-decoration: none;
+  transition: color 200ms ease, opacity 200ms ease;
+}
+
+.sm-socials-link:hover,
+.sm-socials-link:focus-visible {
+  color: var(--sm-accent, #f08a00);
+}
+
+.sm-socials-link:focus-visible {
+  outline: 2px solid var(--sm-accent, #f08a00);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (hover: hover) {
+  .sm-socials-list:hover .sm-socials-link:not(:hover) {
+    opacity: 0.4;
+  }
+}
+
+/* Animated 3-line Hamburger -> X Icon */
+.sm-burger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 14px;
+  will-change: transform;
+}
+
+.sm-burger-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background-color: currentColor;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.sm-burger-line:nth-child(1) {
+  top: 0.5px;
+}
+
+.sm-burger-line:nth-child(2) {
+  top: 6px;
+}
+
+.sm-burger-line:nth-child(3) {
+  top: 11.5px;
+}
+
+@media (min-width: 1024px) {
+  .sm-root {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .sm-backdrop {
+    background: rgba(4, 32, 34, 0.6);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .sm-panel {
+    background: #faf9f6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-panel-item,
+  .sm-socials-link {
+    transition: none;
+  }
+}
