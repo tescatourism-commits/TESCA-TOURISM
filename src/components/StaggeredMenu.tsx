@@ -120,7 +120,7 @@ export default function StaggeredMenu({
     const ctx = gsap.context(() => {
       gsap.set(root, { visibility: 'hidden' });
       gsap.set(backdrop, { opacity: 0 });
-      gsap.set([...layers, panel], { xPercent: 100 });
+      gsap.set([...layers, panel], { x: 0, xPercent: 100 });
     }, root);
 
     return () => {
@@ -158,7 +158,7 @@ export default function StaggeredMenu({
       if (prefersReduced) {
         gsap.set(root, { visibility: 'visible' });
         gsap.set(backdrop, { opacity: 1 });
-        gsap.set([...layers, panel], { xPercent: 0 });
+        gsap.set([...layers, panel], { x: 0, xPercent: 0 });
         if (itemEls.length) gsap.set(itemEls, { yPercent: 0, rotate: 0 });
         if (numberEls.length) gsap.set(numberEls, { opacity: 1, x: 0 });
         if (actionsEl) gsap.set(actionsEl, { opacity: 1, y: 0 });
@@ -181,7 +181,7 @@ export default function StaggeredMenu({
       layers.forEach((layer, i) => {
         tl.to(
           layer,
-          { xPercent: 0, duration: 0.5, ease: 'power4.out' },
+          { x: 0, xPercent: 0, duration: 0.5, ease: 'power4.out' },
           i * 0.065
         );
       });
@@ -192,7 +192,7 @@ export default function StaggeredMenu({
 
       tl.to(
         panel,
-        { xPercent: 0, duration: panelDuration, ease: 'power4.out' },
+        { x: 0, xPercent: 0, duration: panelDuration, ease: 'power4.out' },
         panelStart
       );
 
@@ -263,7 +263,7 @@ export default function StaggeredMenu({
     } else if (wasOpenRef.current) {
       if (prefersReduced) {
         gsap.set(backdrop, { opacity: 0 });
-        gsap.set([...layers, panel], { xPercent: 100 });
+        gsap.set([...layers, panel], { x: 0, xPercent: 100 });
         gsap.set(root, { visibility: 'hidden' });
         return;
       }
@@ -282,6 +282,7 @@ export default function StaggeredMenu({
       tl.to(
         [panel, ...layers.slice().reverse()],
         {
+          x: 0,
           xPercent: 100,
           duration: 0.3,
           ease: 'power3.in',
