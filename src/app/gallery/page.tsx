@@ -16,19 +16,19 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <section className="pt-32 pb-12 bg-canvas-soft">
+      <section className="pt-32 pb-14 bg-teal-950 text-white">
         <div className="container-ed space-y-4">
-          <span className="eyebrow">Photo Gallery</span>
-          <h1 className="font-editorial text-4xl sm:text-6xl font-medium text-teal-950">
-            Places worth <em className="italic text-teal-600">seeing live.</em>
+          <span className="eyebrow-dark">Photo Gallery</span>
+          <h1 className="font-editorial text-4xl sm:text-6xl font-medium text-white">
+            Places worth <em className="italic text-amber-400">seeing live.</em>
           </h1>
-          <p className="max-w-2xl text-base text-ink-soft leading-relaxed">
+          <p className="max-w-2xl text-base text-white/80 leading-relaxed">
             From snowy peaks in Himachal to warm islands across Asia — open any photo to see it big or jump straight to that trip plan.
           </p>
         </div>
       </section>
 
-      <div className="bg-canvas-soft">
+      <div className="bg-teal-950">
         <CurvedDivider fill="#faf9f6" variant="wave" />
       </div>
 

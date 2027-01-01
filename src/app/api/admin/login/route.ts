@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   if (!isAdminAuthConfigured()) {
     return NextResponse.json(
-      { error: 'Admin login is not configured yet. Set ADMIN_EMAIL, ADMIN_PASSWORD and SESSION_SECRET.' },
+      { error: 'Admin sign-in is temporarily unavailable. Please try again shortly.' },
       { status: 503 }
     );
   }

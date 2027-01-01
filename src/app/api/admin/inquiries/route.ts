@@ -29,7 +29,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ items, storageMode: getStorageMode() });
   } catch (err) {
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
-      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'This service is temporarily unavailable right now. Please try again shortly.' },
+        { status: 503 }
+      );
     }
     console.error('[api/admin/inquiries] Error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to load inquiries.' }, { status: 500 });
@@ -64,7 +67,10 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ ok: true, deletedCount });
   } catch (err) {
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
-      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'This service is temporarily unavailable right now. Please try again shortly.' },
+        { status: 503 }
+      );
     }
     console.error('[api/admin/inquiries] DELETE error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to delete selected leads.' }, { status: 500 });

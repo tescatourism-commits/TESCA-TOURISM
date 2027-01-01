@@ -21,19 +21,19 @@ export default async function DestinationsPage() {
 
   return (
     <>
-      <section className="pt-32 pb-12 bg-canvas-soft">
+      <section className="pt-32 pb-14 bg-teal-950 text-white">
         <div className="container-ed space-y-5">
-          <span className="eyebrow">All Destinations</span>
-          <h1 className="font-editorial text-4xl sm:text-6xl font-medium leading-[1.06] text-teal-950 max-w-3xl">
-            India hills &amp; world cities, planned at an <em className="italic text-amber-600">easy pace.</em>
+          <span className="eyebrow-dark">All Destinations</span>
+          <h1 className="font-editorial text-4xl sm:text-6xl font-medium leading-[1.06] text-white max-w-3xl">
+            India hills &amp; world cities, planned at an <em className="italic text-amber-400">easy pace.</em>
           </h1>
-          <p className="max-w-2xl text-base text-ink-soft leading-relaxed">
+          <p className="max-w-2xl text-base text-white/80 leading-relaxed">
             Filter our top trips below. Every plan shows clear ₹ starting prices, visa details, and the best months to travel — and we can adjust any day for your family or group.
           </p>
         </div>
       </section>
 
-      <div className="bg-canvas-soft">
+      <div className="bg-teal-950">
         <CurvedDivider fill="#faf9f6" variant="arch" />
       </div>
 

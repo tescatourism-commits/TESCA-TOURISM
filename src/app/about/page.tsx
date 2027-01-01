@@ -18,22 +18,22 @@ export default function AboutPage() {
 
   return (
     <>
-      <section className="pt-32 pb-14 bg-canvas-soft">
+      <section className="pt-32 pb-16 bg-teal-950 text-white">
         <div className="container-ed grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6 space-y-5">
-            <span className="eyebrow">TESCA Group • Since 2005</span>
-            <h1 className="font-editorial text-4xl sm:text-6xl font-medium leading-[1.06] text-teal-950">
-              Twenty years of trust, now planning <em className="italic text-amber-600">every holiday.</em>
+            <span className="eyebrow-dark">TESCA Group • Since 2005</span>
+            <h1 className="font-editorial text-4xl sm:text-6xl font-medium leading-[1.06] text-white">
+              Twenty years of trust, now planning <em className="italic text-amber-400">every holiday.</em>
             </h1>
-            <p className="text-base leading-relaxed text-ink-soft">
-              Started in Surat in 2005, TESCA began by helping thousands of families with study abroad and visa approvals. When families asked us to plan their holidays with the same care and honesty, we started <strong className="text-ink">TESCA Tourism</strong>.
+            <p className="text-base leading-relaxed text-white/85">
+              Started in Surat in 2005, TESCA began by helping thousands of families with study abroad and visa approvals. When families asked us to plan their holidays with the same care and honesty, we started <strong className="text-white">TESCA Tourism</strong>.
             </p>
-            <p className="text-sm sm:text-base leading-relaxed text-ink-muted">
+            <p className="text-sm sm:text-base leading-relaxed text-white/75">
               Today, we plan easy mountain trips to Shimla, Manali, and Kashmir plus smooth world tours to Thailand, Dubai, Singapore, China, and Bali.
             </p>
           </div>
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] overflow-hidden rounded-[2rem] shadow-[0_28px_60px_-24px_rgba(4,32,34,0.22)]">
+            <div className="aspect-[4/3] overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl">
               <img
                 src="/images/family-experience.jpg"
                 alt="Family enjoying morning tea in the Himalayas"
@@ -46,7 +46,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <div className="bg-canvas-soft">
+      <div className="bg-teal-950">
         <CurvedDivider fill="#faf9f6" variant="wave" />
       </div>
 

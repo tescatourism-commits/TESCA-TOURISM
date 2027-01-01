@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import CurvedDivider from '@/components/CurvedDivider';
 import { SITE } from '@/data/site';
 
 export const metadata: Metadata = {
@@ -7,15 +8,23 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <article className="pt-32 pb-20 bg-canvas">
-      <div className="container-ed max-w-3xl space-y-6">
-        <span className="eyebrow">Booking Terms</span>
-        <h1 className="font-editorial text-4xl sm:text-5xl font-medium text-teal-950">
-          Terms &amp; Conditions
-        </h1>
-        <p className="text-sm text-ink-muted">Last updated: December 2026</p>
+    <>
+      <section className="pt-32 pb-14 bg-teal-950 text-white">
+        <div className="container-ed max-w-3xl space-y-4">
+          <span className="eyebrow-dark">Booking Terms</span>
+          <h1 className="font-editorial text-4xl sm:text-5xl font-medium text-white">
+            Terms &amp; <em className="italic text-amber-400">Conditions</em>
+          </h1>
+          <p className="text-sm text-white/70">Last updated: December 2026</p>
+        </div>
+      </section>
 
-        <div className="space-y-5 text-sm sm:text-base leading-relaxed text-ink-soft">
+      <div className="bg-teal-950">
+        <CurvedDivider fill="#faf9f6" variant="wave" />
+      </div>
+
+      <article className="py-12 lg:py-16 bg-canvas">
+        <div className="container-ed max-w-3xl space-y-5 text-sm sm:text-base leading-relaxed text-ink-soft">
           <p>
             All package prices displayed on {SITE.domain} are starting guide prices per person on twin-sharing basis and vary by travel date, flight availability, hotel category, peak season surcharges (e.g., Christmas, New Year, Diwali), GST, and prevailing TCS regulations.
           </p>
@@ -36,7 +45,7 @@ export default function TermsPage() {
             or call {SITE.phoneDisplay}.
           </p>
         </div>
-      </div>
-    </article>
+      </article>
+    </>
   );
 }

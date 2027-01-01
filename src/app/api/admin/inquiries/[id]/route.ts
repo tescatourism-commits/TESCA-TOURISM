@@ -48,7 +48,10 @@ export async function PATCH(
       return NextResponse.json({ error: 'Follow-up note not found.' }, { status: 404 });
     }
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
-      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'This service is temporarily unavailable right now. Please try again shortly.' },
+        { status: 503 }
+      );
     }
     console.error('[api/admin/inquiries/[id]] Error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to update inquiry.' }, { status: 500 });
@@ -80,7 +83,10 @@ export async function DELETE(
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
-      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'This service is temporarily unavailable right now. Please try again shortly.' },
+        { status: 503 }
+      );
     }
     console.error('[api/admin/inquiries/[id]] DELETE error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to delete inquiry.' }, { status: 500 });

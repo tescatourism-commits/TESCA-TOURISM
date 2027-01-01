@@ -99,7 +99,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            'Image uploads on Vercel require BLOB_READ_WRITE_TOKEN (Vercel Blob). You can also paste an https:// image URL.',
+            'Direct photo upload is temporarily unavailable. Please use the Image URL tab and tap Fetch instead.',
         },
         { status: 503 }
       );

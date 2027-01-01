@@ -47,7 +47,10 @@ export async function PATCH(
     return NextResponse.json({ item: updated });
   } catch (err) {
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
-      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'Saving is temporarily unavailable right now. Please try again shortly.' },
+        { status: 503 }
+      );
     }
     console.error('[api/admin/gallery/[id]] PATCH error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to update image.' }, { status: 500 });
@@ -80,7 +83,10 @@ export async function DELETE(
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
-      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'Saving is temporarily unavailable right now. Please try again shortly.' },
+        { status: 503 }
+      );
     }
     console.error('[api/admin/gallery/[id]] DELETE error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to delete image.' }, { status: 500 });

@@ -54,7 +54,10 @@ export async function PUT(
     return NextResponse.json({ item: saved });
   } catch (err) {
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
-      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'Saving is temporarily unavailable right now. Please try again shortly.' },
+        { status: 503 }
+      );
     }
     console.error('[api/admin/destinations/[slug]] PUT error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to update trip plan.' }, { status: 500 });
@@ -90,7 +93,10 @@ export async function DELETE(
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
-      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'Saving is temporarily unavailable right now. Please try again shortly.' },
+        { status: 503 }
+      );
     }
     console.error('[api/admin/destinations/[slug]] DELETE error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to delete trip plan.' }, { status: 500 });

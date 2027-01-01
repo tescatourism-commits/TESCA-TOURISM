@@ -8,17 +8,15 @@ import {
   CheckCircle2,
   FileDown,
   FileEdit,
-  ImagePlus,
   Loader2,
   RotateCcw,
   Undo2,
-  Upload,
 } from 'lucide-react';
+import AdminImagePicker from './AdminImagePicker';
 import SpellCheckHint from './SpellCheckHint';
 import { useUnsavedChanges } from './UnsavedChangesGuard';
 import type { GalleryImageRecord } from '@/lib/content-store';
 import { autoCorrectText } from '@/lib/admin-spellcheck';
-import { compressImageUnder1MB, formatFileSize } from '@/lib/compress-image';
 import {
   draftKeyGallery,
   formatDraftTime,
@@ -27,9 +25,6 @@ import {
   writeDraft,
 } from '@/lib/admin-drafts';
 import { galleryImageCreateSchema } from '@/lib/validation';
-
-const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-const MAX_INPUT_BYTES = 15 * 1024 * 1024;
 
 function clampDim(val: number, fallback: number): number {
   if (!Number.isFinite(val) || val <= 0) return fallback;
@@ -102,9 +97,8 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
   const [fieldErrors, setFieldErrors] = useState<{ img?: string; title?: string; url?: string }>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [imageBusy, setImageBusy] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [dragActive, setDragActive] = useState(false);
   const [autoFixToast, setAutoFixToast] = useState<{
     fixes: { from: string; to: string }[];
     undo: () => void;
@@ -136,10 +130,6 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
     []
   );
 
-  // Instant local preview
-  const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const [availableDraft, setAvailableDraft] = useState<{
     data: GallerySnapshot;
     savedAt: string;
@@ -155,12 +145,6 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
     () => serialize(currentSnapshot) !== serialize(baseline),
     [currentSnapshot, baseline]
   );
-
-  useEffect(() => {
-    return () => {
-      if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
-    };
-  }, [localPreviewUrl]);
 
   useEffect(() => {
     const draft = readDraft<GallerySnapshot>(draftStorageKey);
@@ -205,75 +189,6 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
     };
   }, [guard]);
 
-  const handleUpload = async (file: File) => {
-    setError(null);
-    setNotice(null);
-
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setFieldErrors((prev) => ({
-        ...prev,
-        img: 'Please choose a PNG, JPG, or WebP photo.',
-      }));
-      return;
-    }
-    if (file.size === 0 || file.size > MAX_INPUT_BYTES) {
-      setFieldErrors((prev) => ({
-        ...prev,
-        img: 'Photo must be smaller than 15 MB.',
-      }));
-      return;
-    }
-
-    // Show instant local preview before compression/upload finishes
-    if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
-    const instantUrl = URL.createObjectURL(file);
-    setLocalPreviewUrl(instantUrl);
-    setUploading(true);
-    setFieldErrors((prev) => ({ ...prev, img: undefined }));
-
-    try {
-      const compressed = await compressImageUnder1MB(file);
-      const fd = new FormData();
-      fd.append('file', compressed.file);
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        setError(data.error ?? 'Upload failed. Please try again.');
-        URL.revokeObjectURL(instantUrl);
-        setLocalPreviewUrl(null);
-        return;
-      }
-      setImg(data.url);
-      setWidth(clampDim(compressed.width, 800));
-      setHeight(clampDim(compressed.height, 600));
-      URL.revokeObjectURL(instantUrl);
-      setLocalPreviewUrl(null);
-
-      if (!title.trim()) {
-        const cleanName = file.name
-          .replace(/\.[^.]+$/, '')
-          .replace(/[-_]+/g, ' ')
-          .trim()
-          .slice(0, 80);
-        if (cleanName.length >= 2) {
-          setTitle(cleanName);
-          setFieldErrors((prev) => ({ ...prev, title: undefined }));
-        }
-      }
-      setNotice(
-        compressed.wasCompressed
-          ? `Photo uploaded & auto-compressed (${formatFileSize(compressed.originalBytes)} → ${formatFileSize(compressed.compressedBytes)})!`
-          : 'Photo uploaded! Click Save to publish.'
-      );
-    } catch {
-      setError('Network error uploading photo.');
-      URL.revokeObjectURL(instantUrl);
-      setLocalPreviewUrl(null);
-    } finally {
-      setUploading(false);
-    }
-  };
-
   const saveDraftNow = () => {
     const saved = writeDraft(draftStorageKey, currentSnapshot);
     if (saved) {
@@ -284,7 +199,7 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
   };
 
   const submitSave = useCallback(async () => {
-    if (!isDirty || saving || uploading) return;
+    if (!isDirty || saving || imageBusy) return;
     setError(null);
     setNotice(null);
 
@@ -356,20 +271,18 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
     } finally {
       setSaving(false);
     }
-  }, [isDirty, saving, uploading, img, title, description, url, width, height, sortOrder, isNew, initialItem, draftStorageKey, guard, router]);
+  }, [isDirty, saving, imageBusy, img, title, description, url, width, height, sortOrder, isNew, initialItem, draftStorageKey, guard, router]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (isDirty && !saving && !uploading) submitSave();
+        if (isDirty && !saving && !imageBusy) submitSave();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isDirty, saving, uploading, submitSave]);
-
-  const activePreview = localPreviewUrl || img;
+  }, [isDirty, saving, imageBusy, submitSave]);
 
   return (
     <div className="space-y-6 pb-28 max-w-3xl">
@@ -494,85 +407,36 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
         noValidate
         className="rounded-3xl border border-teal-950/10 bg-white p-5 sm:p-8 shadow-card space-y-6"
       >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          className="hidden"
-          disabled={uploading}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) handleUpload(f);
-            e.target.value = '';
-          }}
-        />
-
-        {/* Photo Upload Zone with Instant Preview */}
-        <div className="space-y-2">
+        {/* Photo Picker (Upload OR Fetch URL) */}
+        <div className="space-y-3">
           <span className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
             1. Photo *
           </span>
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => !uploading && fileInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if ((e.key === 'Enter' || e.key === ' ') && !uploading) {
-                e.preventDefault();
-                fileInputRef.current?.click();
+          <AdminImagePicker
+            value={img}
+            alt={title || 'Gallery photo preview'}
+            error={fieldErrors.img}
+            aspectClass="aspect-[16/10]"
+            onChange={(nextUrl, meta) => {
+              setImg(nextUrl);
+              if (meta?.width) setWidth(clampDim(meta.width, 800));
+              if (meta?.height) setHeight(clampDim(meta.height, 600));
+              if (!title.trim() && meta?.fileName) {
+                const cleanName = meta.fileName
+                  .replace(/\.[^.]+$/, '')
+                  .replace(/[-_]+/g, ' ')
+                  .trim()
+                  .slice(0, 80);
+                if (cleanName.length >= 2) {
+                  setTitle(cleanName);
+                  setFieldErrors((prev) => ({ ...prev, title: undefined }));
+                }
               }
+              setFieldErrors((prev) => ({ ...prev, img: undefined }));
             }}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragActive(true);
-            }}
-            onDragLeave={() => setDragActive(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragActive(false);
-              const f = e.dataTransfer.files?.[0];
-              if (f) handleUpload(f);
-            }}
-            className={`group relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
-              dragActive
-                ? 'border-teal-600 bg-teal-50/70'
-                : fieldErrors.img
-                ? 'border-red-300 bg-red-50/40'
-                : 'border-teal-950/20 bg-canvas hover:border-teal-600/60 hover:bg-teal-50/30'
-            } ${activePreview ? 'p-2' : 'px-6 py-12 text-center'}`}
-          >
-            {activePreview ? (
-              <div className="relative w-full">
-                <img
-                  src={activePreview}
-                  alt={title || 'Uploaded photo preview'}
-                  className="aspect-[16/10] w-full rounded-xl object-cover bg-teal-950/10"
-                />
-                {uploading ? (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-teal-950/55 backdrop-blur-sm text-white">
-                    <Loader2 className="h-6 w-6 animate-spin text-amber-400" aria-hidden="true" />
-                    <span className="text-xs font-bold">Compressing &amp; uploading...</span>
-                  </div>
-                ) : (
-                  <span className="absolute bottom-3 right-3 inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-white/92 px-3.5 py-1.5 text-xs font-bold text-teal-950 shadow-md backdrop-blur-md">
-                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                    Change Photo
-                  </span>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 border border-teal-600/15">
-                  <ImagePlus className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <p className="text-sm font-bold text-teal-950">Click to upload a photo</p>
-                <p className="text-xs text-ink-muted">
-                  or drag and drop • PNG, JPG or WebP (auto-compressed under 1 MB)
-                </p>
-              </div>
-            )}
-          </div>
-          {fieldErrors.img && <p className="text-xs font-medium text-red-600">{fieldErrors.img}</p>}
+            onClearError={() => setFieldErrors((prev) => ({ ...prev, img: undefined }))}
+            onBusyChange={setImageBusy}
+          />
         </div>
 
         {/* Title */}
@@ -661,10 +525,6 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
                     removeDraft(draftStorageKey);
                     setDraftSavedAt(null);
                     setAvailableDraft(null);
-                    if (localPreviewUrl) {
-                      URL.revokeObjectURL(localPreviewUrl);
-                      setLocalPreviewUrl(null);
-                    }
                   }}
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-teal-950/15 bg-white/90 px-3.5 py-2 text-xs font-bold text-teal-950 hover:bg-white cursor-pointer"
                 >
@@ -674,7 +534,7 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
               )}
               <button
                 type="submit"
-                disabled={!isDirty || saving || uploading}
+                disabled={!isDirty || saving || imageBusy}
                 className="btn-primary !min-h-[40px] !px-5 !py-2 !text-xs sm:!text-sm disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
                 {saving ? (

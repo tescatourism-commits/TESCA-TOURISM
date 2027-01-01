@@ -52,7 +52,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ item: saved }, { status: 201 });
   } catch (err) {
     if (err instanceof Error && err.message === 'STORAGE_UNCONFIGURED') {
-      return NextResponse.json({ error: 'DATABASE_URL is not configured.' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'Saving is temporarily unavailable right now. Please try again shortly.' },
+        { status: 503 }
+      );
     }
     console.error('[api/admin/destinations] POST error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Failed to save trip plan.' }, { status: 500 });

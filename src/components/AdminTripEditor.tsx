@@ -12,16 +12,15 @@ import {
   ExternalLink,
   FileDown,
   FileEdit,
-  ImagePlus,
   IndianRupee,
   Loader2,
   Plus,
   RotateCcw,
   Trash2,
   Undo2,
-  Upload,
   X,
 } from 'lucide-react';
+import AdminImagePicker from './AdminImagePicker';
 import AnimatedDropdown from './AnimatedDropdown';
 import SpellCheckHint from './SpellCheckHint';
 import { useUnsavedChanges } from './UnsavedChangesGuard';
@@ -33,7 +32,6 @@ import {
   formatIndianPriceNumber,
   stripRupeePrefix,
 } from '@/lib/admin-spellcheck';
-import { compressImageUnder1MB, formatFileSize } from '@/lib/compress-image';
 import {
   draftKeyTrip,
   formatDraftTime,
@@ -303,12 +301,8 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     []
   );
 
-  // Instant upload preview state
-  const [uploading, setUploading] = useState(false);
-  const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
-  const [previewBroken, setPreviewBroken] = useState(false);
-  const [dragActive, setDragActive] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  // Image picker busy state
+  const [imageBusy, setImageBusy] = useState(false);
 
   // Draft banner
   const [availableDraft, setAvailableDraft] = useState<{
@@ -333,13 +327,6 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     [currentSnapshot, baseline]
   );
 
-  // Clean up object URLs on unmount or replacement
-  useEffect(() => {
-    return () => {
-      if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
-    };
-  }, [localPreviewUrl]);
-
   // Check for saved localStorage draft on mount
   useEffect(() => {
     const draft = readDraft<TripFormSnapshot>(draftStorageKey);
@@ -363,7 +350,6 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     setInclusions([...snap.inclusions]);
     setExclusions([...snap.exclusions]);
     setFieldErrors({});
-    setPreviewBroken(false);
   };
 
   const restoreDraft = () => {
@@ -396,11 +382,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     setDraftSavedAt(null);
     setAvailableDraft(null);
     setError(null);
-    if (localPreviewUrl) {
-      URL.revokeObjectURL(localPreviewUrl);
-      setLocalPreviewUrl(null);
-    }
-  }, [baseline, draftStorageKey, localPreviewUrl]);
+  }, [baseline, draftStorageKey]);
 
   // Register dirty state with UnsavedChangesGuard
   useEffect(() => {
@@ -430,55 +412,6 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
       delete next[key];
       return next;
     });
-  };
-
-  const handleUploadImage = async (file: File) => {
-    setError(null);
-    setNotice(null);
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setError('Please choose a PNG, JPG, or WebP photo.');
-      return;
-    }
-    if (file.size === 0 || file.size > 15 * 1024 * 1024) {
-      setError('Photo must be smaller than 15 MB.');
-      return;
-    }
-
-    // Show instant local preview right away!
-    if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
-    const instantUrl = URL.createObjectURL(file);
-    setLocalPreviewUrl(instantUrl);
-    setPreviewBroken(false);
-    setUploading(true);
-
-    try {
-      const compressed = await compressImageUnder1MB(file);
-      const fd = new FormData();
-      fd.append('file', compressed.file);
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        setError(data.error ?? 'Image upload failed.');
-        URL.revokeObjectURL(instantUrl);
-        setLocalPreviewUrl(null);
-        return;
-      }
-      setPlan((prev) => ({ ...prev, image: data.url! }));
-      clearFieldError('image');
-      URL.revokeObjectURL(instantUrl);
-      setLocalPreviewUrl(null);
-      setNotice(
-        compressed.wasCompressed
-          ? `Photo uploaded & auto-compressed (${formatFileSize(compressed.originalBytes)} → ${formatFileSize(compressed.compressedBytes)}).`
-          : 'Photo uploaded successfully.'
-      );
-    } catch {
-      setError('Network error uploading photo.');
-      URL.revokeObjectURL(instantUrl);
-      setLocalPreviewUrl(null);
-    } finally {
-      setUploading(false);
-    }
   };
 
   const updateDay = (idx: number, patch: Partial<ItineraryDay>) => {
@@ -550,7 +483,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
   };
 
   const submitSave = useCallback(async () => {
-    if (!isDirty || saving || uploading) return;
+    if (!isDirty || saving || imageBusy) return;
     setError(null);
     setNotice(null);
 
@@ -649,7 +582,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
   }, [
     isDirty,
     saving,
-    uploading,
+    imageBusy,
     plan,
     idealForText,
     highlights,
@@ -666,17 +599,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (isDirty && !saving && !uploading) {
+        if (isDirty && !saving && !imageBusy) {
           submitSave();
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isDirty, saving, uploading, submitSave]);
+  }, [isDirty, saving, imageBusy, submitSave]);
 
   const previewSlug = plan.slug.trim() || slugifyPlanName(plan.name) || 'your-trip';
-  const activePreviewImg = localPreviewUrl || plan.image;
   const idealTags = idealForText
     .split(',')
     .map((s) => s.trim())
@@ -1191,8 +1123,8 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
           </div>
         </div>
 
-        {/* Section 3: Cover Photo with Instant Preview & Drag-and-Drop */}
-        <div className="rounded-3xl border border-teal-950/10 bg-white p-5 sm:p-7 shadow-card space-y-4">
+        {/* Section 3: Cover Photo (Upload OR Fetch URL) */}
+        <div className="rounded-3xl border border-teal-950/10 bg-white p-5 sm:p-7 shadow-card space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
               3. Cover Photo
@@ -1210,179 +1142,50 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </label>
           </div>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="hidden"
-            disabled={uploading}
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) handleUploadImage(f);
-              e.target.value = '';
+          <AdminImagePicker
+            value={plan.image}
+            alt={plan.imageAlt || plan.name || 'Trip preview'}
+            error={fieldErrors.image}
+            aspectClass="aspect-[4/3]"
+            overlaySubtitle={plan.duration || 'Duration'}
+            overlayTitle={plan.name || 'Trip Name'}
+            overlayPrice={plan.priceFrom ? ensureRupeePrefix(plan.priceFrom) : undefined}
+            helperNote="Live preview shows how your photo crops on destination cards."
+            onChange={(url) => {
+              setPlan((prev) => ({ ...prev, image: url }));
+              clearFieldError('image');
             }}
+            onClearError={() => clearFieldError('image')}
+            onBusyChange={setImageBusy}
           />
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-            {/* Live Card Preview */}
-            <div className="lg:col-span-5">
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => !uploading && fileInputRef.current?.click()}
-                onKeyDown={(e) => {
-                  if ((e.key === 'Enter' || e.key === ' ') && !uploading) {
-                    e.preventDefault();
-                    fileInputRef.current?.click();
-                  }
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragLeave={() => setDragActive(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragActive(false);
-                  const f = e.dataTransfer.files?.[0];
-                  if (f) handleUploadImage(f);
-                }}
-                className={`group relative overflow-hidden rounded-2xl border-2 border-dashed transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
-                  dragActive
-                    ? 'border-teal-600 bg-teal-50/70'
-                    : fieldErrors.image
-                    ? 'border-red-300 bg-red-50/40'
-                    : 'border-teal-950/15 bg-canvas hover:border-teal-600/50'
-                }`}
-              >
-                {activePreviewImg && !previewBroken ? (
-                  <div className="relative aspect-[4/3] w-full bg-teal-950/10">
-                    <img
-                      src={activePreviewImg}
-                      alt={plan.imageAlt || plan.name || 'Trip preview'}
-                      onError={() => setPreviewBroken(true)}
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-teal-950/65 via-transparent to-transparent" />
-                    <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 text-white">
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-300 truncate">
-                          {plan.duration || 'Duration'}
-                        </p>
-                        <p className="font-editorial text-xl font-medium truncate">
-                          {plan.name || 'Trip Name'}
-                        </p>
-                        {plan.priceFrom && (
-                          <p className="text-xs font-bold text-white/90">
-                            {ensureRupeePrefix(plan.priceFrom)}{' '}
-                            <span className="font-normal text-white/70">/ person</span>
-                          </p>
-                        )}
-                      </div>
-                      <span className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full bg-white/92 px-3 py-1 text-[11px] font-bold text-teal-950 shadow-md backdrop-blur-md">
-                        <Upload className="h-3 w-3" aria-hidden="true" />
-                        Replace
-                      </span>
-                    </div>
-
-                    {uploading && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-teal-950/55 backdrop-blur-sm text-white">
-                        <Loader2 className="h-6 w-6 animate-spin text-amber-400" aria-hidden="true" />
-                        <span className="text-xs font-bold">Compressing &amp; uploading...</span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 p-6 text-center">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 border border-teal-600/15">
-                      <ImagePlus className="h-6 w-6" aria-hidden="true" />
-                    </div>
-                    <p className="text-sm font-bold text-teal-950">
-                      {previewBroken ? 'Could not load image URL' : 'Click or drop a cover photo'}
-                    </p>
-                    <p className="text-xs text-ink-muted">
-                      PNG, JPG or WebP • Auto-compressed under 1 MB
-                    </p>
-                  </div>
-                )}
-              </div>
-              <p className="mt-1.5 text-[11px] text-ink-muted">
-                Live preview shows how your photo crops on destination cards.
-              </p>
-            </div>
-
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  disabled={uploading}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="btn-outline-dark !min-h-[42px] !px-4 !py-2 !text-xs disabled:opacity-60"
-                >
-                  {uploading ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                      Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                      {activePreviewImg ? 'Change Cover Photo' : 'Upload Cover Photo'}
-                    </>
-                  )}
-                </button>
-                {plan.image && !uploading && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPlan((prev) => ({ ...prev, image: '' }));
-                      setPreviewBroken(false);
-                    }}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    Clear Photo
-                  </button>
-                )}
-              </div>
-
-              <div>
-                <label htmlFor="plan-image" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                  Image Path or URL *
-                </label>
-                <input
-                  id="plan-image"
-                  type="text"
-                  value={plan.image}
-                  onChange={(e) => {
-                    setPlan((prev) => ({ ...prev, image: e.target.value }));
-                    setPreviewBroken(false);
-                    clearFieldError('image');
-                  }}
-                  placeholder="/images/manali.jpg or https://..."
-                  className={`${INPUT_CLASS} font-mono text-xs`}
-                />
-                <FieldError message={fieldErrors.image} />
-              </div>
-
-              <div>
-                <label htmlFor="plan-image-alt" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                  Photo Description <span className="font-normal normal-case text-ink-muted">(auto if empty)</span>
-                </label>
-                <input
-                  id="plan-image-alt"
-                  type="text"
-                  value={plan.imageAlt}
-                  onChange={(e) => {
-                    setPlan((prev) => ({ ...prev, imageAlt: e.target.value }));
-                    clearFieldError('imageAlt');
-                  }}
-                  placeholder="e.g. Snow-capped Himalayan peaks and pine forests in Manali"
-                  className={INPUT_CLASS}
-                />
-                <FieldError message={fieldErrors.imageAlt} />
-              </div>
-            </div>
+          <div>
+            <label htmlFor="plan-image-alt" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
+              Photo Description <span className="font-normal normal-case text-ink-muted">(auto if empty)</span>
+            </label>
+            <input
+              id="plan-image-alt"
+              type="text"
+              spellCheck
+              autoCorrect="on"
+              value={plan.imageAlt}
+              onChange={(e) => {
+                setPlan((prev) => ({ ...prev, imageAlt: e.target.value }));
+                clearFieldError('imageAlt');
+              }}
+              onBlur={() =>
+                runAutoCorrect(plan.imageAlt, (corrected) =>
+                  setPlan((prev) => ({ ...prev, imageAlt: corrected }))
+                )
+              }
+              placeholder="e.g. Snow-capped Himalayan peaks and pine forests in Manali"
+              className={INPUT_CLASS}
+            />
+            <SpellCheckHint
+              value={plan.imageAlt}
+              onApply={(corrected) => setPlan((prev) => ({ ...prev, imageAlt: corrected }))}
+            />
+            <FieldError message={fieldErrors.imageAlt} />
           </div>
         </div>
 
@@ -1711,7 +1514,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
               )}
               <button
                 type="submit"
-                disabled={!isDirty || saving || uploading}
+                disabled={!isDirty || saving || imageBusy}
                 className="btn-primary !min-h-[40px] !px-5 !py-2 !text-xs sm:!text-sm disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
                 {saving ? (
