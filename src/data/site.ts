@@ -37,8 +37,8 @@ export const SITE = {
     { label: 'TESCA Spoken English', href: 'https://tesca.co' },
   ],
   social: [
-    { label: 'Instagram', href: 'https://www.instagram.com/tesca_visaconsultancy' },
-    { label: 'Facebook', href: 'https://www.facebook.com/tescavisaconsultancy' },
+    { label: 'Instagram', href: 'https://www.instagram.com/tesca_tourism/' },
+    { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61595229308466' },
     { label: 'YouTube', href: 'https://youtube.com/@tescavisaconsultancy' },
   ],
 } as const;

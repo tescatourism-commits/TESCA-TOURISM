@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 import { getAllDestinations } from '@/lib/content-store';
+import FooterAdventureLoader from './FooterAdventureLoader';
 
 export default async function Footer() {
   const allDestinations = await getAllDestinations();
@@ -30,6 +31,8 @@ export default async function Footer() {
             'linear-gradient(180deg, rgba(6,44,47,0.52) 0%, rgba(6,44,47,0.34) 55%, rgba(4,32,34,0.28) 100%)',
         }}
       />
+
+      <FooterAdventureLoader />
 
       <div className="container-ed relative z-10 pt-16 pb-10 lg:pt-20 lg:pb-12">
         <div className="mb-14 flex flex-col gap-6 rounded-[2rem] border border-white/20 bg-white/[0.10] p-7 sm:p-10 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
