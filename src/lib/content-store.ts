@@ -8,6 +8,7 @@ import {
   type GalleryImageRow,
 } from '@/db/schema';
 import { DESTINATIONS, type Destination } from '@/data/destinations';
+import { ensureRupeePrefix } from './admin-spellcheck';
 import { getStorageMode } from './inquiries-store';
 
 export interface ManagedDestination extends Destination {
@@ -82,7 +83,7 @@ function rowToDestination(row: DestinationRow): ManagedDestination {
     eyebrow: row.eyebrow,
     tagline: row.tagline,
     duration: row.duration,
-    priceFrom: row.priceFrom,
+    priceFrom: ensureRupeePrefix(row.priceFrom),
     priceNote: row.priceNote,
     bestSeason: row.bestSeason,
     visaStatus: row.visaStatus,
@@ -251,15 +252,20 @@ export async function upsertDestination(input: ManagedDestination): Promise<Mana
   const mode = getStorageMode();
   if (mode === 'unconfigured') throw new Error('STORAGE_UNCONFIGURED');
 
+  const normalized: ManagedDestination = {
+    ...input,
+    priceFrom: ensureRupeePrefix(input.priceFrom),
+  };
+
   if (mode === 'memory') {
     const list = getDevDestinations();
-    const idx = list.findIndex((d) => d.slug === input.slug);
+    const idx = list.findIndex((d) => d.slug === normalized.slug);
     if (idx >= 0) {
-      list[idx] = { ...input };
+      list[idx] = { ...normalized };
     } else {
-      list.push({ ...input });
+      list.push({ ...normalized });
     }
-    return input;
+    return normalized;
   }
 
   await ensureDestinationsSeeded();
@@ -267,54 +273,54 @@ export async function upsertDestination(input: ManagedDestination): Promise<Mana
   const [saved] = await db
     .insert(destinationsTable)
     .values({
-      slug: input.slug,
-      name: input.name,
-      regionLabel: input.regionLabel,
-      country: input.country,
-      category: input.category,
-      featured: Boolean(input.featured),
-      eyebrow: input.eyebrow,
-      tagline: input.tagline,
-      duration: input.duration,
-      priceFrom: input.priceFrom,
-      priceNote: input.priceNote,
-      bestSeason: input.bestSeason,
-      visaStatus: input.visaStatus,
-      idealFor: input.idealFor,
-      image: input.image,
-      imageAlt: input.imageAlt,
-      editorialIntro: input.editorialIntro,
-      highlights: input.highlights,
-      inclusions: input.inclusions,
-      exclusions: input.exclusions,
-      itinerary: input.itinerary,
-      sortOrder: input.sortOrder,
+      slug: normalized.slug,
+      name: normalized.name,
+      regionLabel: normalized.regionLabel,
+      country: normalized.country,
+      category: normalized.category,
+      featured: Boolean(normalized.featured),
+      eyebrow: normalized.eyebrow,
+      tagline: normalized.tagline,
+      duration: normalized.duration,
+      priceFrom: normalized.priceFrom,
+      priceNote: normalized.priceNote,
+      bestSeason: normalized.bestSeason,
+      visaStatus: normalized.visaStatus,
+      idealFor: normalized.idealFor,
+      image: normalized.image,
+      imageAlt: normalized.imageAlt,
+      editorialIntro: normalized.editorialIntro,
+      highlights: normalized.highlights,
+      inclusions: normalized.inclusions,
+      exclusions: normalized.exclusions,
+      itinerary: normalized.itinerary,
+      sortOrder: normalized.sortOrder,
       updatedAt: new Date(),
     })
     .onConflictDoUpdate({
       target: destinationsTable.slug,
       set: {
-        name: input.name,
-        regionLabel: input.regionLabel,
-        country: input.country,
-        category: input.category,
-        featured: Boolean(input.featured),
-        eyebrow: input.eyebrow,
-        tagline: input.tagline,
-        duration: input.duration,
-        priceFrom: input.priceFrom,
-        priceNote: input.priceNote,
-        bestSeason: input.bestSeason,
-        visaStatus: input.visaStatus,
-        idealFor: input.idealFor,
-        image: input.image,
-        imageAlt: input.imageAlt,
-        editorialIntro: input.editorialIntro,
-        highlights: input.highlights,
-        inclusions: input.inclusions,
-        exclusions: input.exclusions,
-        itinerary: input.itinerary,
-        sortOrder: input.sortOrder,
+        name: normalized.name,
+        regionLabel: normalized.regionLabel,
+        country: normalized.country,
+        category: normalized.category,
+        featured: Boolean(normalized.featured),
+        eyebrow: normalized.eyebrow,
+        tagline: normalized.tagline,
+        duration: normalized.duration,
+        priceFrom: normalized.priceFrom,
+        priceNote: normalized.priceNote,
+        bestSeason: normalized.bestSeason,
+        visaStatus: normalized.visaStatus,
+        idealFor: normalized.idealFor,
+        image: normalized.image,
+        imageAlt: normalized.imageAlt,
+        editorialIntro: normalized.editorialIntro,
+        highlights: normalized.highlights,
+        inclusions: normalized.inclusions,
+        exclusions: normalized.exclusions,
+        itinerary: normalized.itinerary,
+        sortOrder: normalized.sortOrder,
         updatedAt: new Date(),
       },
     })

@@ -218,7 +218,9 @@ export default function AdminImagePicker({
       setUrlDraft(data.url);
       setPreviewBroken(false);
       setPickerNotice(
-        data.provider === 'vercel-blob' || data.provider === 'local-dev'
+        data.provider === 'vercel-blob' ||
+          data.provider === 'neon-postgres' ||
+          data.provider === 'local-dev'
           ? `Photo fetched & saved${data.sizeBytes ? ` (${formatFileSize(data.sizeBytes)})` : ''}.`
           : 'Photo fetched & ready!'
       );

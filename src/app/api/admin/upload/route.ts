@@ -1,15 +1,12 @@
-import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { NextResponse } from 'next/server';
-import { put } from '@vercel/blob';
 import { isAdminAuthenticated, isSameOriginRequest } from '@/lib/auth';
+import { saveUploadedMedia, type ImageExt } from '@/lib/media-store';
 
 export const runtime = 'nodejs';
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_BYTES = 4 * 1024 * 1024; // 4 MB (Vercel serverless body limit safe)
 
-function detectImageExtension(buf: Uint8Array): 'jpg' | 'png' | 'webp' | null {
+function detectImageExtension(buf: Uint8Array): ImageExt | null {
   if (buf.length < 12) return null;
   // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (
@@ -40,12 +37,6 @@ function detectImageExtension(buf: Uint8Array): 'jpg' | 'png' | 'webp' | null {
   return null;
 }
 
-const MIME_MAP = {
-  jpg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-} as const;
-
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {
     return NextResponse.json({ error: 'Invalid origin.' }, { status: 403 });
@@ -68,7 +59,7 @@ export async function POST(request: Request) {
 
   if (file.size === 0 || file.size > MAX_BYTES) {
     return NextResponse.json(
-      { error: 'Image must be between 1 byte and 5 MB.' },
+      { error: 'Image must be smaller than 4 MB.' },
       { status: 400 }
     );
   }
@@ -82,38 +73,19 @@ export async function POST(request: Request) {
     );
   }
 
-  const filename = `${crypto.randomUUID()}.${ext}`;
-  const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
-
   try {
-    if (blobToken) {
-      const blob = await put(`tesca/${filename}`, Buffer.from(bytes), {
-        access: 'public',
-        contentType: MIME_MAP[ext],
-        token: blobToken,
-      });
-      return NextResponse.json({ url: blob.url, provider: 'vercel-blob' }, { status: 201 });
-    }
-
-    if (process.env.NODE_ENV === 'production') {
+    const saved = await saveUploadedMedia(bytes, ext);
+    return NextResponse.json({ url: saved.url, provider: saved.provider }, { status: 201 });
+  } catch (err) {
+    if (err instanceof Error && err.message === 'MEDIA_STORAGE_UNCONFIGURED') {
       return NextResponse.json(
         {
           error:
-            'Direct photo upload is temporarily unavailable. Please use the Image URL tab and tap Fetch instead.',
+            'Photo upload is temporarily unavailable. Please use the Image URL tab and tap Fetch instead.',
         },
         { status: 503 }
       );
     }
-
-    // Local dev convenience: store inside public/uploads/<uuid>.<ext>
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-    await fs.mkdir(uploadDir, { recursive: true });
-    await fs.writeFile(path.join(uploadDir, filename), Buffer.from(bytes));
-    return NextResponse.json(
-      { url: `/uploads/${filename}`, provider: 'local-dev' },
-      { status: 201 }
-    );
-  } catch (err) {
     console.error('[api/admin/upload] Error:', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json({ error: 'Upload failed. Please try again.' }, { status: 500 });
   }

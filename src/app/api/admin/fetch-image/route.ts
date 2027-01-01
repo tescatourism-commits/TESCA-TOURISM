@@ -1,12 +1,9 @@
-import crypto from 'node:crypto';
 import dns from 'node:dns/promises';
-import fs from 'node:fs/promises';
 import net from 'node:net';
-import path from 'node:path';
 import { NextResponse } from 'next/server';
-import { put } from '@vercel/blob';
 import { z } from 'zod';
 import { isAdminAuthenticated, isSameOriginRequest } from '@/lib/auth';
+import { saveUploadedMedia, type ImageExt } from '@/lib/media-store';
 
 export const runtime = 'nodejs';
 
@@ -20,7 +17,7 @@ const fetchImageSchema = z
   })
   .strict();
 
-function detectImageExtension(buf: Uint8Array): 'jpg' | 'png' | 'webp' | null {
+function detectImageExtension(buf: Uint8Array): ImageExt | null {
   if (buf.length < 12) return null;
   if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
     return 'png';
@@ -42,12 +39,6 @@ function detectImageExtension(buf: Uint8Array): 'jpg' | 'png' | 'webp' | null {
   }
   return null;
 }
-
-const MIME_MAP = {
-  jpg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-} as const;
 
 function isPrivateOrReservedIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
@@ -253,35 +244,31 @@ export async function POST(request: Request) {
       );
     }
 
-    const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
-    const filename = `${crypto.randomUUID()}.${ext}`;
-
-    if (blobToken) {
-      const blob = await put(`tesca/${filename}`, Buffer.from(bytes), {
-        access: 'public',
-        contentType: MIME_MAP[ext],
-        token: blobToken,
-      });
-      return NextResponse.json({ url: blob.url, provider: 'vercel-blob', sizeBytes: bytes.length });
-    }
-
-    if (process.env.NODE_ENV !== 'production') {
-      const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-      await fs.mkdir(uploadDir, { recursive: true });
-      await fs.writeFile(path.join(uploadDir, filename), Buffer.from(bytes));
+    try {
+      const saved = await saveUploadedMedia(bytes, ext);
       return NextResponse.json({
-        url: `/uploads/${filename}`,
-        provider: 'local-dev',
+        url: saved.url,
+        provider: saved.provider,
+        sizeBytes: bytes.length,
+      });
+    } catch (storageErr) {
+      if (storageErr instanceof Error && storageErr.message === 'MEDIA_STORAGE_UNCONFIGURED') {
+        return NextResponse.json({
+          url: currentUrl,
+          provider: 'external',
+          sizeBytes: bytes.length,
+        });
+      }
+      console.error(
+        '[api/admin/fetch-image] Storage error:',
+        storageErr instanceof Error ? storageErr.message : 'unknown'
+      );
+      return NextResponse.json({
+        url: currentUrl,
+        provider: 'external',
         sizeBytes: bytes.length,
       });
     }
-
-    // Production fallback when managed blob storage is not configured: keep validated HTTPS URL
-    return NextResponse.json({
-      url: currentUrl,
-      provider: 'external',
-      sizeBytes: bytes.length,
-    });
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
       return NextResponse.json(

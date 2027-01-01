@@ -118,8 +118,17 @@ export const galleryImages = pgTable(
   (table) => [index('gallery_sort_idx').on(table.sortOrder)]
 );
 
+export const uploadedMedia = pgTable('uploaded_media', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  mimeType: text('mime_type').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type InquiryRow = typeof inquiries.$inferSelect;
 export type NewInquiryRow = typeof inquiries.$inferInsert;
 export type InquiryStatus = (typeof inquiryStatusEnum.enumValues)[number];
 export type DestinationRow = typeof destinations.$inferSelect;
 export type GalleryImageRow = typeof galleryImages.$inferSelect;
+export type UploadedMediaRow = typeof uploadedMedia.$inferSelect;

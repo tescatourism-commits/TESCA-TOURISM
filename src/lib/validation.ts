@@ -214,7 +214,14 @@ export const destinationInputSchema = z
       });
       return z.NEVER;
     }
-    return { ...data, slug: slugCheck.data };
+    return {
+      ...data,
+      slug: slugCheck.data,
+      priceFrom: (() => {
+        const bare = data.priceFrom.replace(/^\s*(?:₹|rs\.?|inr)\s*/gi, '').replace(/₹/g, '').trim();
+        return bare ? `₹${bare}` : data.priceFrom;
+      })(),
+    };
   });
 
 export const galleryImageCreateSchema = z
