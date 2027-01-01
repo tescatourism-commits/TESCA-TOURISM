@@ -17,12 +17,12 @@ import {
   Plus,
   RotateCcw,
   Trash2,
-  Undo2,
   X,
 } from 'lucide-react';
 import AdminImagePicker from './AdminImagePicker';
 import AnimatedDropdown from './AnimatedDropdown';
 import SpellCheckHint from './SpellCheckHint';
+import { useToast } from './Toaster';
 import { useUnsavedChanges } from './UnsavedChangesGuard';
 import type { ManagedDestination } from '@/lib/content-store';
 import type { ItineraryDay } from '@/data/destinations';
@@ -254,6 +254,7 @@ interface Props {
 export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: Props) {
   const router = useRouter();
   const guard = useUnsavedChanges();
+  const toast = useToast();
   const isNew = initialPlan === null;
   const draftStorageKey = draftKeyTrip(isNew ? 'new' : initialPlan.slug);
 
@@ -270,17 +271,6 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [autoFixToast, setAutoFixToast] = useState<{
-    fixes: { from: string; to: string }[];
-    undo: () => void;
-  } | null>(null);
-  const autoFixTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (autoFixTimerRef.current) window.clearTimeout(autoFixTimerRef.current);
-    };
-  }, []);
 
   const runAutoCorrect = useCallback(
     (value: string, apply: (next: string) => void) => {
@@ -288,17 +278,19 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
       if (fixes.length === 0 || corrected === value) return;
       const previous = value;
       apply(corrected);
-      setAutoFixToast({
-        fixes,
-        undo: () => {
-          apply(previous);
-          setAutoFixToast(null);
+      const summary = fixes
+        .slice(0, 2)
+        .map((f) => `"${f.from}" → "${f.to}"`)
+        .join(', ');
+      toast?.info(`Autocorrected ${summary}`, {
+        duration: 4500,
+        action: {
+          label: 'Undo',
+          onClick: () => apply(previous),
         },
       });
-      if (autoFixTimerRef.current) window.clearTimeout(autoFixTimerRef.current);
-      autoFixTimerRef.current = window.setTimeout(() => setAutoFixToast(null), 5000);
     },
-    []
+    [toast]
   );
 
   // Image picker busy state
@@ -358,6 +350,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     setDraftSavedAt(availableDraft.savedAt);
     setAvailableDraft(null);
     setNotice('Draft restored. Review your changes and click Save when ready.');
+    toast?.info('Draft restored.');
   };
 
   const discardStoredDraft = () => {
@@ -365,6 +358,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     setAvailableDraft(null);
     setDraftSavedAt(null);
     setNotice('Saved draft discarded.');
+    toast?.info('Saved draft discarded.');
   };
 
   const saveDraftNow = useCallback(() => {
@@ -373,8 +367,9 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
       setDraftSavedAt(saved.savedAt);
       setAvailableDraft(null);
       setNotice('Saved to draft locally. You can safely come back later.');
+      toast?.warning('Saved to draft locally.');
     }
-  }, [draftStorageKey, currentSnapshot]);
+  }, [draftStorageKey, currentSnapshot, toast]);
 
   const revertToBaseline = useCallback(() => {
     applySnapshot(baseline);
@@ -530,7 +525,9 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     if (!parsed.success) {
       const nextErrors = mapIssuesToFields(parsed.error.issues, listIndexMaps);
       setFieldErrors(nextErrors);
-      setError(`Please fix ${Object.keys(nextErrors).length} highlighted field(s) before saving.`);
+      const msg = `Please fix ${Object.keys(nextErrors).length} highlighted field(s) before saving.`;
+      setError(msg);
+      toast?.error(msg);
       return;
     }
 
@@ -556,7 +553,9 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
         if (data.issues?.length) {
           setFieldErrors(mapIssuesToFields(data.issues, listIndexMaps));
         }
-        setError(data.error ?? 'Failed to save trip plan.');
+        const msg = data.error ?? 'Failed to save trip plan.';
+        setError(msg);
+        toast?.error(msg);
         return;
       }
 
@@ -566,7 +565,9 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
       const savedSnap = makeSnapshot(data.item);
       setBaseline(savedSnap);
       applySnapshot(savedSnap);
-      setNotice(`Saved "${data.item.name}" live at /destinations/${data.item.slug}.`);
+      const okMsg = `Saved "${data.item.name}" live at /destinations/${data.item.slug}.`;
+      setNotice(okMsg);
+      toast?.success(`Saved "${data.item.name}".`);
 
       if (isNew) {
         guard?.register(null);
@@ -575,7 +576,9 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
         router.refresh();
       }
     } catch {
-      setError('Network error saving trip plan.');
+      const msg = 'Network error saving trip plan.';
+      setError(msg);
+      toast?.error(msg);
     } finally {
       setSaving(false);
     }
@@ -592,6 +595,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     draftStorageKey,
     guard,
     router,
+    toast,
   ]);
 
   // Ctrl+S / Cmd+S shortcut
@@ -713,34 +717,6 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
         <div role="status" className="crossfade-in flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{notice}</span>
-        </div>
-      )}
-
-      {autoFixToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 inline-flex max-w-[92vw] flex-wrap items-center gap-2 rounded-full bg-teal-950 px-4 py-2 text-xs font-semibold text-white shadow-xl crossfade-in"
-        >
-          <span>
-            Autocorrected{' '}
-            {autoFixToast.fixes.slice(0, 2).map((f, i) => (
-              <span key={f.from}>
-                {i > 0 ? ', ' : ''}
-                <span className="line-through opacity-65">{f.from}</span> →{' '}
-                <span className="text-amber-300">{f.to}</span>
-              </span>
-            ))}
-            {autoFixToast.fixes.length > 2 ? ` (+${autoFixToast.fixes.length - 2} more)` : ''}
-          </span>
-          <button
-            type="button"
-            onClick={autoFixToast.undo}
-            className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-white/25 cursor-pointer"
-          >
-            <Undo2 className="h-3 w-3" aria-hidden="true" />
-            Undo
-          </button>
         </div>
       )}
 

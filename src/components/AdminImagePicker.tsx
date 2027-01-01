@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { compressImageUnder1MB, formatFileSize } from '@/lib/compress-image';
+import { useToast } from './Toaster';
 
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_INPUT_BYTES = 15 * 1024 * 1024;
@@ -61,6 +62,7 @@ export default function AdminImagePicker({
   onClearError,
   onBusyChange,
 }: AdminImagePickerProps) {
+  const toast = useToast();
   const [mode, setMode] = useState<PickerMode>(() =>
     value && /^https?:\/\//i.test(value) ? 'url' : 'upload'
   );
@@ -97,11 +99,15 @@ export default function AdminImagePicker({
     onClearError?.();
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setPickerError('Please select a PNG, JPG, or WebP photo.');
+      const msg = 'Please select a PNG, JPG, or WebP photo.';
+      setPickerError(msg);
+      toast?.error(msg);
       return;
     }
     if (file.size === 0 || file.size > MAX_INPUT_BYTES) {
-      setPickerError('Please choose a photo smaller than 15 MB.');
+      const msg = 'Please choose a photo smaller than 15 MB.';
+      setPickerError(msg);
+      toast?.error(msg);
       return;
     }
 
@@ -121,9 +127,10 @@ export default function AdminImagePicker({
       if (!res.ok || !data.url) {
         URL.revokeObjectURL(instantUrl);
         setLocalPreviewUrl(null);
-        setPickerError(
-          data.error ?? 'Could not upload this photo right now. Please try again or paste an image URL.'
-        );
+        const msg =
+          data.error ?? 'Could not upload this photo right now. Please try again or paste an image URL.';
+        setPickerError(msg);
+        toast?.error(msg);
         return;
       }
 
@@ -135,15 +142,17 @@ export default function AdminImagePicker({
       setUrlDraft(data.url);
       URL.revokeObjectURL(instantUrl);
       setLocalPreviewUrl(null);
-      setPickerNotice(
-        compressed.wasCompressed
-          ? `Photo compressed & ready (${formatFileSize(compressed.originalBytes)} → ${formatFileSize(compressed.compressedBytes)}).`
-          : 'Photo uploaded & ready.'
-      );
+      const okMsg = compressed.wasCompressed
+        ? `Photo compressed & ready (${formatFileSize(compressed.originalBytes)} → ${formatFileSize(compressed.compressedBytes)}).`
+        : 'Photo uploaded & ready.';
+      setPickerNotice(okMsg);
+      toast?.success(okMsg);
     } catch {
       URL.revokeObjectURL(instantUrl);
       setLocalPreviewUrl(null);
-      setPickerError('Connection issue while uploading. Please try again or paste an image URL.');
+      const msg = 'Connection issue while uploading. Please try again or paste an image URL.';
+      setPickerError(msg);
+      toast?.error(msg);
     } finally {
       setUploading(false);
     }
@@ -198,9 +207,10 @@ export default function AdminImagePicker({
       };
 
       if (!res.ok || !data.url) {
-        setPickerError(
-          data.error ?? 'Could not fetch that image link. Please check the URL or upload a photo directly.'
-        );
+        const msg =
+          data.error ?? 'Could not fetch that image link. Please check the URL or upload a photo directly.';
+        setPickerError(msg);
+        toast?.error(msg);
         return;
       }
 
@@ -208,26 +218,29 @@ export default function AdminImagePicker({
       try {
         dims = await probeBrowserImage(data.url);
       } catch {
-        setPickerError(
-          'The link responded, but the image could not be displayed. Please save and upload it directly.'
-        );
+        const msg =
+          'The link responded, but the image could not be displayed. Please save and upload it directly.';
+        setPickerError(msg);
+        toast?.error(msg);
         return;
       }
 
       onChange(data.url, dims);
       setUrlDraft(data.url);
       setPreviewBroken(false);
-      setPickerNotice(
+      const okMsg =
         data.provider === 'vercel-blob' ||
-          data.provider === 'neon-postgres' ||
-          data.provider === 'local-dev'
+        data.provider === 'neon-postgres' ||
+        data.provider === 'local-dev'
           ? `Photo fetched & saved${data.sizeBytes ? ` (${formatFileSize(data.sizeBytes)})` : ''}.`
-          : 'Photo fetched & ready!'
-      );
+          : 'Photo fetched & ready!';
+      setPickerNotice(okMsg);
+      toast?.success(okMsg);
     } catch {
-      setPickerError(
-        'Could not reach that image link right now. Please check your connection or upload a photo directly.'
-      );
+      const msg =
+        'Could not reach that image link right now. Please check your connection or upload a photo directly.';
+      setPickerError(msg);
+      toast?.error(msg);
     } finally {
       setFetching(false);
     }

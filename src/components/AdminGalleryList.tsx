@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import ConfirmAlertDialog from './ConfirmAlertDialog';
+import { useToast } from './Toaster';
 import type { GalleryImageRecord } from '@/lib/content-store';
 import { draftKeyGallery, hasDraft } from '@/lib/admin-drafts';
 
@@ -21,6 +22,7 @@ interface Props {
 
 export default function AdminGalleryList({ initialImages }: Props) {
   const router = useRouter();
+  const toast = useToast();
   const [images, setImages] = useState<GalleryImageRecord[]>(initialImages);
   const [draftIds, setDraftIds] = useState<Set<string>>(new Set());
   const [hasNewDraft, setHasNewDraft] = useState(false);
@@ -43,13 +45,16 @@ export default function AdminGalleryList({ initialImages }: Props) {
       const res = await fetch(`/api/admin/gallery/${id}`, { method: 'DELETE' });
       if (!res.ok) {
         setError('Failed to remove photo.');
+        toast?.error('Failed to remove photo.');
         return;
       }
       setImages((prev) => prev.filter((g) => g.id !== id));
       setNotice(`Removed "${title}" from gallery.`);
+      toast?.success(`Removed "${title}" from gallery.`);
       router.refresh();
     } catch {
       setError('Network error removing photo.');
+      toast?.error('Network error removing photo.');
     }
   };
 

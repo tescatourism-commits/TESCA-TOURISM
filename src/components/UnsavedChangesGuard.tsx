@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { AlertDialog } from '@animate-ui/react/primitives/base-ui/alert-dialog';
 import { AlertTriangle, FileDown, Trash2 } from 'lucide-react';
 import { useNavigationLoader } from './NavigationLoader';
+import { useToast } from './Toaster';
 
 export interface DirtyRegistration {
   isDirty: boolean;
@@ -33,6 +34,7 @@ const UnsavedChangesContext = createContext<GuardContextValue | null>(null);
 export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const loader = useNavigationLoader();
+  const toast = useToast();
   const regRef = useRef<DirtyRegistration | null>(null);
   const [dirtyState, setDirtyState] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -130,6 +132,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     setSavingDraft(true);
     try {
       await regRef.current.onSaveDraft();
+      toast?.info('Saved to draft.');
       setDialogOpen(false);
       setDirtyState(false);
       regRef.current = null;
@@ -144,6 +147,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const handleDiscard = () => {
     const reg = regRef.current;
     reg?.onDiscard();
+    toast?.info('Changes discarded.');
     setDialogOpen(false);
     setDirtyState(false);
     regRef.current = null;

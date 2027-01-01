@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, Loader2 } from 'lucide-react';
+import { useToast } from './Toaster';
 
 interface Props {
   authConfigured: boolean;
@@ -10,6 +11,7 @@ interface Props {
 
 export default function AdminLoginCard({ authConfigured }: Props) {
   const router = useRouter();
+  const toast = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -27,13 +29,18 @@ export default function AdminLoginCard({ authConfigured }: Props) {
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setLoginError(data.error ?? 'Sign-in failed.');
+        const msg = data.error ?? 'Sign-in failed.';
+        setLoginError(msg);
+        toast?.error(msg);
         return;
       }
       setPassword('');
+      toast?.success('Signed in successfully.');
       router.refresh();
     } catch {
-      setLoginError('Network error signing in.');
+      const msg = 'Network error signing in.';
+      setLoginError(msg);
+      toast?.error(msg);
     } finally {
       setLoggingIn(false);
     }

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
   Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -22,6 +21,7 @@ import ConfirmAlertDialog from './ConfirmAlertDialog';
 import LeadDetailsModal, { getDestinationFlag } from './LeadDetailsModal';
 import ReasonPromptDialog from './ReasonPromptDialog';
 import { AdminLeadsSkeleton } from './Skeleton';
+import { useToast } from './Toaster';
 import WhatsAppTemplateMenu from './WhatsAppTemplateMenu';
 import type { InquiryRecord } from '@/lib/inquiries-store';
 import { INQUIRY_STATUSES, type InquiryStatusValue } from '@/lib/validation';
@@ -56,10 +56,10 @@ interface Props {
 }
 
 export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Props) {
+  const toastApi = useToast();
   const [items, setItems] = useState<InquiryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
 
   const [statusFilter, setStatusFilter] = useState<'all' | InquiryStatusValue>('all');
   const [searchInput, setSearchInput] = useState('');
@@ -76,22 +76,16 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
   } | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const [sliderPct, setSliderPct] = useState(0);
   const [hasTableOverflow, setHasTableOverflow] = useState(false);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    };
-  }, []);
+  const showToast = useCallback(
+    (msg: string, tone: 'success' | 'error' | 'info' = 'success') => {
+      toastApi?.show(msg, { tone });
+    },
+    [toastApi]
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSearchQuery(searchInput.trim()), 250);
@@ -126,7 +120,9 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
       };
 
       if (!res.ok) {
-        setFetchError(data.error ?? 'Failed to load leads.');
+        const msg = data.error ?? 'Failed to load leads.';
+        setFetchError(msg);
+        showToast(msg, 'error');
         return;
       }
 
@@ -223,14 +219,18 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
           error?: string;
         };
         if (!res.ok || !data.item) {
-          setFetchError(data.error ?? 'Failed to update lead.');
+          const msg = data.error ?? 'Failed to update lead.';
+          setFetchError(msg);
+          showToast(msg, 'error');
           return false;
         }
         setItems((prev) => prev.map((it) => (it.id === id ? data.item! : it)));
         showToast(successMsg);
         return true;
       } catch {
-        setFetchError('Network error saving update.');
+        const msg = 'Network error saving update.';
+        setFetchError(msg);
+        showToast(msg, 'error');
         return false;
       } finally {
         setSavingId(null);
@@ -246,7 +246,9 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
       const res = await fetch(`/api/admin/inquiries/${id}`, { method: 'DELETE' });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setFetchError(data.error ?? 'Failed to delete lead.');
+        const msg = data.error ?? 'Failed to delete lead.';
+        setFetchError(msg);
+        showToast(msg, 'error');
         return;
       }
       setItems((prev) => prev.filter((it) => it.id !== id));
@@ -258,7 +260,9 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
       if (detailLeadId === id) setDetailLeadId(null);
       showToast('Lead deleted.');
     } catch {
-      setFetchError('Network error deleting lead.');
+      const msg = 'Network error deleting lead.';
+      setFetchError(msg);
+      showToast(msg, 'error');
     } finally {
       setSavingId(null);
     }
@@ -279,7 +283,9 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
         error?: string;
       };
       if (!res.ok) {
-        setFetchError(data.error ?? 'Failed to delete selected leads.');
+        const msg = data.error ?? 'Failed to delete selected leads.';
+        setFetchError(msg);
+        showToast(msg, 'error');
         return;
       }
       const idSet = new Set(ids);
@@ -288,7 +294,9 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
       if (detailLeadId && idSet.has(detailLeadId)) setDetailLeadId(null);
       showToast(`${data.deletedCount ?? ids.length} lead(s) deleted.`);
     } catch {
-      setFetchError('Network error deleting selected leads.');
+      const msg = 'Network error deleting selected leads.';
+      setFetchError(msg);
+      showToast(msg, 'error');
     }
   };
 
@@ -465,16 +473,6 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
           />
         </label>
       </div>
-
-      {toast && (
-        <div
-          role="status"
-          className="fixed bottom-5 right-5 z-[110] inline-flex items-center gap-2 rounded-full bg-teal-950 px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-xl"
-        >
-          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" aria-hidden="true" />
-          {toast}
-        </div>
-      )}
 
       {fetchError && (
         <div

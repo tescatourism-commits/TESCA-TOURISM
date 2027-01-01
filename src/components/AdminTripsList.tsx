@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import ConfirmAlertDialog from './ConfirmAlertDialog';
+import { useToast } from './Toaster';
 import type { ManagedDestination } from '@/lib/content-store';
 import { draftKeyTrip, hasDraft } from '@/lib/admin-drafts';
 
@@ -22,6 +23,7 @@ interface Props {
 
 export default function AdminTripsList({ initialPlans }: Props) {
   const router = useRouter();
+  const toast = useToast();
   const [plans, setPlans] = useState<ManagedDestination[]>(initialPlans);
   const [draftSlugs, setDraftSlugs] = useState<Set<string>>(new Set());
   const [hasNewDraft, setHasNewDraft] = useState(false);
@@ -46,14 +48,19 @@ export default function AdminTripsList({ initialPlans }: Props) {
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setError(data.error ?? 'Failed to delete trip plan.');
+        const msg = data.error ?? 'Failed to delete trip plan.';
+        setError(msg);
+        toast?.error(msg);
         return;
       }
       setPlans((prev) => prev.filter((p) => p.slug !== slug));
       setNotice(`Deleted "${name}".`);
+      toast?.success(`Deleted "${name}".`);
       router.refresh();
     } catch {
-      setError('Network error deleting trip plan.');
+      const msg = 'Network error deleting trip plan.';
+      setError(msg);
+      toast?.error(msg);
     }
   };
 

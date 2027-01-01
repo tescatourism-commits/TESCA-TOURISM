@@ -10,10 +10,10 @@ import {
   FileEdit,
   Loader2,
   RotateCcw,
-  Undo2,
 } from 'lucide-react';
 import AdminImagePicker from './AdminImagePicker';
 import SpellCheckHint from './SpellCheckHint';
+import { useToast } from './Toaster';
 import { useUnsavedChanges } from './UnsavedChangesGuard';
 import type { GalleryImageRecord } from '@/lib/content-store';
 import { autoCorrectText } from '@/lib/admin-spellcheck';
@@ -61,6 +61,7 @@ interface Props {
 export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }: Props) {
   const router = useRouter();
   const guard = useUnsavedChanges();
+  const toast = useToast();
   const isNew = initialItem === null;
   const draftStorageKey = draftKeyGallery(isNew ? 'new' : initialItem.id);
 
@@ -99,17 +100,6 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
   const [notice, setNotice] = useState<string | null>(null);
   const [imageBusy, setImageBusy] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [autoFixToast, setAutoFixToast] = useState<{
-    fixes: { from: string; to: string }[];
-    undo: () => void;
-  } | null>(null);
-  const autoFixTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (autoFixTimerRef.current) window.clearTimeout(autoFixTimerRef.current);
-    };
-  }, []);
 
   const runAutoCorrect = useCallback(
     (value: string, apply: (next: string) => void) => {
@@ -117,17 +107,19 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
       if (fixes.length === 0 || corrected === value) return;
       const previous = value;
       apply(corrected);
-      setAutoFixToast({
-        fixes,
-        undo: () => {
-          apply(previous);
-          setAutoFixToast(null);
+      const summary = fixes
+        .slice(0, 2)
+        .map((f) => `"${f.from}" → "${f.to}"`)
+        .join(', ');
+      toast?.info(`Autocorrected ${summary}`, {
+        duration: 4500,
+        action: {
+          label: 'Undo',
+          onClick: () => apply(previous),
         },
       });
-      if (autoFixTimerRef.current) window.clearTimeout(autoFixTimerRef.current);
-      autoFixTimerRef.current = window.setTimeout(() => setAutoFixToast(null), 5000);
     },
-    []
+    [toast]
   );
 
   const [availableDraft, setAvailableDraft] = useState<{
@@ -195,6 +187,7 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
       setDraftSavedAt(saved.savedAt);
       setAvailableDraft(null);
       setNotice('Saved to draft locally.');
+      toast?.warning('Saved to draft locally.');
     }
   };
 
@@ -221,6 +214,7 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
         if (issue.path[0] === 'url' && !next.url) next.url = issue.message;
       }
       setFieldErrors(next);
+      toast?.error(Object.values(next)[0] ?? 'Please check the highlighted fields.');
       return;
     }
 
@@ -240,7 +234,9 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
         error?: string;
       };
       if (!res.ok) {
-        setError(data.error ?? 'Failed to save photo.');
+        const msg = data.error ?? 'Failed to save photo.';
+        setError(msg);
+        toast?.error(msg);
         return;
       }
 
@@ -258,7 +254,9 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
       };
       setBaseline(savedSnap);
       applySnapshot(savedSnap);
-      setNotice(isNew ? 'Photo added to gallery!' : 'Photo updated!');
+      const okMsg = isNew ? 'Photo added to gallery!' : 'Photo updated!';
+      setNotice(okMsg);
+      toast?.success(okMsg);
 
       if (isNew && data.item?.id) {
         guard?.register(null);
@@ -267,11 +265,13 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
         router.refresh();
       }
     } catch {
-      setError('Network error saving photo.');
+      const msg = 'Network error saving photo.';
+      setError(msg);
+      toast?.error(msg);
     } finally {
       setSaving(false);
     }
-  }, [isDirty, saving, imageBusy, img, title, description, url, width, height, sortOrder, isNew, initialItem, draftStorageKey, guard, router]);
+  }, [isDirty, saving, imageBusy, img, title, description, url, width, height, sortOrder, isNew, initialItem, draftStorageKey, guard, router, toast]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -369,33 +369,6 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
         <div role="status" className="crossfade-in flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           {notice}
-        </div>
-      )}
-
-      {autoFixToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 inline-flex max-w-[92vw] flex-wrap items-center gap-2 rounded-full bg-teal-950 px-4 py-2 text-xs font-semibold text-white shadow-xl crossfade-in"
-        >
-          <span>
-            Autocorrected{' '}
-            {autoFixToast.fixes.slice(0, 2).map((f, i) => (
-              <span key={f.from}>
-                {i > 0 ? ', ' : ''}
-                <span className="line-through opacity-65">{f.from}</span> →{' '}
-                <span className="text-amber-300">{f.to}</span>
-              </span>
-            ))}
-          </span>
-          <button
-            type="button"
-            onClick={autoFixToast.undo}
-            className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-white/25 cursor-pointer"
-          >
-            <Undo2 className="h-3 w-3" aria-hidden="true" />
-            Undo
-          </button>
         </div>
       )}
 
