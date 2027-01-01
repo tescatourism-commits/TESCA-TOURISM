@@ -228,6 +228,20 @@
   .eyebrow-dark {
     @apply inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-amber-400 uppercase backdrop-blur-sm;
   }
+
+  /* ─── Cinematic Low-Key Lighting Stage & Carousel Depth Mask ─── */
+  .low-key-stage {
+    background:
+      radial-gradient(58% 48% at 84% 16%, rgba(240, 138, 0, 0.16) 0%, transparent 70%),
+      radial-gradient(52% 60% at 14% 82%, rgba(6, 119, 121, 0.28) 0%, transparent 72%),
+      radial-gradient(45% 40% at 50% 42%, rgba(60, 164, 168, 0.10) 0%, transparent 75%),
+      linear-gradient(180deg, #042022 0%, #052c2f 52%, #042022 100%);
+  }
+
+  .dof-edge-mask {
+    background:
+      linear-gradient(90deg, rgba(4, 32, 34, 0.72) 0%, transparent 14%, transparent 86%, rgba(4, 32, 34, 0.72) 100%);
+  }
 }
 
 @keyframes slow-pan {

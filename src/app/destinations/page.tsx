@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import DestinationExplorer from '@/components/DestinationExplorer';
 import CurvedDivider from '@/components/CurvedDivider';
+import { ScrollCameraStage } from '@/components/ScrollCameraHero';
 import { getAllDestinations } from '@/lib/content-store';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
@@ -21,7 +22,20 @@ export default async function DestinationsPage() {
 
   return (
     <>
-      <section className="pt-32 pb-14 bg-teal-950 text-white">
+      <ScrollCameraStage
+        lighting="compact"
+        className="min-h-[340px] sm:min-h-[390px] flex flex-col justify-end pt-32 pb-14"
+        media={
+          <img
+            src="/images/kashmir.jpg"
+            alt="Scenic Dal Lake waters framed by Himalayan peaks"
+            width={1600}
+            height={1000}
+            fetchPriority="high"
+            className="h-full w-full object-cover object-center"
+          />
+        }
+      >
         <div className="container-ed space-y-5">
           <span className="eyebrow-dark">All Destinations</span>
           <h1 className="font-editorial text-4xl sm:text-6xl font-medium leading-[1.06] text-white max-w-3xl">
@@ -31,7 +45,7 @@ export default async function DestinationsPage() {
             Filter our top trips below. Every plan shows clear ₹ starting prices, visa details, and the best months to travel — and we can adjust any day for your family or group.
           </p>
         </div>
-      </section>
+      </ScrollCameraStage>
 
       <div className="bg-teal-950">
         <CurvedDivider fill="#faf9f6" variant="arch" />

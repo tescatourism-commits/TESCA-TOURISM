@@ -8,6 +8,8 @@ import EditorialItinerary from '@/components/EditorialItinerary';
 import HomeFaq from '@/components/HomeFaq';
 import TripInquiryForm from '@/components/TripInquiryForm';
 import ScrollReveal from '@/components/ScrollReveal';
+import { ScrollCameraFrame, ScrollCameraStage } from '@/components/ScrollCameraHero';
+import TripKitExploded from '@/components/TripKitExploded';
 import TescaGroupSection from '@/components/TescaGroupSection';
 import { MorphLink } from '@/components/PhotoMorphProvider';
 import { getAllDestinations } from '@/lib/content-store';
@@ -52,27 +54,22 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. EARLIER CLEAN HERO (Zero pills, less text, HeroTripFinder docked cleanly) */}
-      <section className="relative min-h-[100svh] flex flex-col justify-end bg-teal-950 text-white overflow-hidden pt-28 pb-12 sm:pb-16">
-        <div className="absolute inset-0 z-0">
+      {/* 1. CLEAN FULL-BLEED HERO WITH SCROLL CAMERA & DIRECTIONAL SCRIM */}
+      <ScrollCameraStage
+        lighting="hero"
+        className="min-h-[100svh] flex flex-col justify-end pt-28 pb-12 sm:pb-16"
+        media={
           <img
             src="/images/hero-banner.jpg"
             alt="Golden hour sunrise over snow-capped Himalayan peaks and turquoise river valley"
             width={1920}
             height={1080}
             fetchPriority="high"
-            className="h-full w-full object-cover object-center animate-slow-pan"
+            className="h-full w-full object-cover object-center"
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(100deg, rgba(4,32,34,0.86) 0%, rgba(4,32,34,0.58) 46%, rgba(4,32,34,0.22) 100%), linear-gradient(0deg, rgba(4,32,34,0.9) 0%, rgba(4,32,34,0.24) 45%, rgba(4,32,34,0.34) 100%)',
-            }}
-          />
-        </div>
-
-        <div className="container-ed relative z-10 flex flex-col gap-9 lg:gap-11">
+        }
+      >
+        <div className="container-ed flex flex-col gap-9 lg:gap-11">
           <div className="max-w-2xl space-y-5">
             <h1 className="font-editorial text-[36px] sm:text-[58px] lg:text-[74px] font-medium leading-[1.04] tracking-[-0.025em] text-white drop-shadow-sm">
               Mountains, beaches &amp; cities — <em className="italic text-amber-400">made easy through tesca.</em>
@@ -94,7 +91,7 @@ export default async function HomePage() {
 
           <HeroTripFinder />
         </div>
-      </section>
+      </ScrollCameraStage>
 
       {/* 2. TRUST STATS BAR */}
       <section className="bg-canvas-soft">
@@ -163,16 +160,13 @@ export default async function HomePage() {
 
             <ScrollReveal delay={0.12} className="lg:col-span-6">
               <div className="relative">
-                <div className="aspect-[4/3] overflow-hidden rounded-[2rem] bg-teal-950/10 shadow-[0_28px_60px_-24px_rgba(4,32,34,0.22)]">
-                  <img
-                    src="/images/family-experience.jpg"
-                    alt="Indian family enjoying morning tea together on a wooden balcony overlooking snowy Himalayan peaks"
-                    width={800}
-                    height={600}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+                <ScrollCameraFrame
+                  src="/images/family-experience.jpg"
+                  alt="Indian family enjoying morning tea together on a wooden balcony overlooking snowy Himalayan peaks"
+                  width={800}
+                  height={600}
+                  className="aspect-[4/3]"
+                />
                 <div className="mt-4 lg:mt-0 lg:absolute lg:-bottom-7 lg:-left-7 lg:max-w-xs rounded-2xl border border-teal-950/10 bg-white p-5 shadow-[0_18px_40px_-14px_rgba(4,32,34,0.2)]">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-600">
                     Made for Indian Families
@@ -403,10 +397,8 @@ export default async function HomePage() {
         <CurvedDivider fill="#042022" variant="swoop" />
       </div>
 
-      {/* 5. WORLD TRIPS + <FlexCarousel /> LIQUID GLASS SHOWCASE */}
-      <section className="relative py-16 lg:py-24 bg-gradient-to-b from-teal-950 via-[#052c2f] to-teal-950 text-white overflow-hidden">
-        <div className="pointer-events-none absolute top-0 right-1/4 h-[480px] w-[480px] rounded-full bg-teal-600/20 blur-[140px]" />
-        <div className="pointer-events-none absolute bottom-10 left-10 h-[360px] w-[360px] rounded-full bg-amber-500/12 blur-[130px]" />
+      {/* 5. WORLD TRIPS + <FlexCarousel /> LIQUID GLASS SHOWCASE (Low-Key Lighting Stage) */}
+      <section className="low-key-stage relative py-16 lg:py-24 text-white overflow-hidden">
 
         <div className="relative z-10 space-y-12">
           <div className="container-ed flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -558,8 +550,8 @@ export default async function HomePage() {
           </div>
 
           <ScrollReveal>
-            <div className="rounded-[2rem] bg-teal-950 px-6 py-8 sm:px-10 sm:py-10 text-white flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-xl space-y-2">
+            <div className="low-key-stage rounded-[2rem] border border-white/10 px-6 py-8 sm:px-10 sm:py-10 text-white grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7 space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
                   In-House Visa Team
                 </p>
@@ -582,10 +574,15 @@ export default async function HomePage() {
                     </span>
                   ))}
                 </div>
+                <div className="pt-3">
+                  <Link href="/services" className="btn-amber shrink-0 w-fit">
+                    See Visa Help →
+                  </Link>
+                </div>
               </div>
-              <Link href="/services" className="btn-amber shrink-0 w-fit">
-                See Visa Help →
-              </Link>
+              <div className="lg:col-span-5">
+                <TripKitExploded tone="dark" />
+              </div>
             </div>
           </ScrollReveal>
         </div>

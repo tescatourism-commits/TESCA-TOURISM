@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import CurvedDivider from '@/components/CurvedDivider';
+import TripKitExploded from '@/components/TripKitExploded';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
 export const metadata: Metadata = {
@@ -94,7 +95,7 @@ export default function ServicesPage() {
 
   return (
     <>
-      <section className="pt-32 pb-16 bg-teal-950 text-white">
+      <section className="low-key-stage pt-32 pb-16 text-white">
         <div className="container-ed grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7 space-y-5">
             <span className="eyebrow-dark">In-House Visa Team</span>
@@ -111,15 +112,7 @@ export default function ServicesPage() {
             </div>
           </div>
           <div className="lg:col-span-5">
-            <div className="aspect-[4/3] overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl">
-              <img
-                src="/images/travel-concierge.jpg"
-                alt="Passport holder, brass compass, notebook, and travel map"
-                width={800}
-                height={600}
-                className="h-full w-full object-cover"
-              />
-            </div>
+            <TripKitExploded tone="dark" />
           </div>
         </div>
       </section>

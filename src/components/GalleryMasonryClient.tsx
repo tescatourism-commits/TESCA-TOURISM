@@ -22,6 +22,7 @@ export default function GalleryMasonryClient({ items }: Props) {
         duration={0.58}
         bounce={0.14}
         blurToFocus
+        focusOnHover
         revealOnScroll
         hoverEffect="zoom"
         captions="hover"

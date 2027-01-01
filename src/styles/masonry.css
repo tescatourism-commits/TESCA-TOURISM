@@ -72,7 +72,25 @@
 }
 
 .masonry__item[data-dimmed] .masonry__card {
-  opacity: 0.35;
+  opacity: 0.42;
+  --masonry-scale: 0.985;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .masonry__item[data-dimmed] .masonry__media {
+    filter: blur(1.5px);
+    transition: filter 0.35s ease;
+  }
+}
+
+.masonry__media {
+  transition: filter 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masonry__item[data-dimmed] .masonry__media {
+    filter: none;
+  }
 }
 
 .masonry__media {
@@ -181,7 +199,8 @@
 .masonry-lightbox__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(4, 32, 34, 0.92);
+  background:
+    radial-gradient(60% 60% at 50% 48%, rgba(6, 119, 121, 0.22) 0%, rgba(4, 32, 34, 0.94) 78%);
 }
 
 .masonry-lightbox__image {

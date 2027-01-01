@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import CurvedDivider from '@/components/CurvedDivider';
 import ItineraryAccordion from '@/components/ItineraryAccordion';
 import { DestinationHeroPhoto, MorphLink } from '@/components/PhotoMorphProvider';
+import { ScrollCameraStage } from '@/components/ScrollCameraHero';
 import { getAllDestinations, getDestinationRecord } from '@/lib/content-store';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
@@ -52,22 +53,19 @@ export default async function DestinationDetailPage({
 
   return (
     <>
-      <section className="relative min-h-[70vh] flex flex-col justify-end bg-teal-950 text-white pt-32 pb-20 overflow-hidden">
-        <DestinationHeroPhoto
-          slug={dest.slug}
-          src={dest.image}
-          alt={dest.imageAlt}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(0deg, rgba(4,32,34,0.92) 0%, rgba(4,32,34,0.45) 50%, rgba(4,32,34,0.42) 100%)',
-          }}
-        />
-
-        <div className="container-ed relative z-10 space-y-5">
+      <ScrollCameraStage
+        lighting="low-key"
+        className="min-h-[70vh] flex flex-col justify-end pt-32 pb-20"
+        media={
+          <DestinationHeroPhoto
+            slug={dest.slug}
+            src={dest.image}
+            alt={dest.imageAlt}
+            className="h-full w-full object-cover"
+          />
+        }
+      >
+        <div className="container-ed space-y-5">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/75">
             <Link href="/" className="hover:text-white transition-colors">
               Home
@@ -90,7 +88,7 @@ export default async function DestinationDetailPage({
             {dest.duration} • {dest.visaStatus}
           </p>
         </div>
-      </section>
+      </ScrollCameraStage>
 
       <div className="bg-teal-950 -mt-12 sm:-mt-16 relative z-20">
         <CurvedDivider fill="#faf9f6" variant="arch" />

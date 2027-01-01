@@ -82,6 +82,12 @@ export default function DestinationCarouselSection({ destinations }: Props) {
           }}
         />
 
+        {/* Subtle optical depth-of-field edge mask (zero WebGL overhead) */}
+        <div
+          aria-hidden="true"
+          className="dof-edge-mask pointer-events-none hidden sm:block absolute inset-0 z-10"
+        />
+
         {/* Desktop / tablet overlay arrows */}
         <button
           type="button"
