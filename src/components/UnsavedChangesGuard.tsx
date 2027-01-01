@@ -12,6 +12,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { AlertDialog } from '@animate-ui/react/primitives/base-ui/alert-dialog';
 import { AlertTriangle, FileDown, Trash2 } from 'lucide-react';
+import { useNavigationLoader } from './NavigationLoader';
 
 export interface DirtyRegistration {
   isDirty: boolean;
@@ -31,6 +32,7 @@ const UnsavedChangesContext = createContext<GuardContextValue | null>(null);
 
 export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const loader = useNavigationLoader();
   const regRef = useRef<DirtyRegistration | null>(null);
   const [dirtyState, setDirtyState] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -103,10 +105,11 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
         if (sentinelPushedRef.current) {
           sentinelPushedRef.current = false;
         }
+        loader?.start(href);
         router.push(href);
       });
     },
-    [requestAction, router]
+    [requestAction, router, loader]
   );
 
   const back = useCallback(
@@ -115,10 +118,11 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
         if (sentinelPushedRef.current) {
           sentinelPushedRef.current = false;
         }
+        loader?.start(fallbackHref);
         router.push(fallbackHref);
       });
     },
-    [requestAction, router]
+    [requestAction, router, loader]
   );
 
   const handleSaveDraft = async () => {

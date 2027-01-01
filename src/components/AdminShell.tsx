@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Database,
@@ -11,6 +11,7 @@ import {
   Map as MapIcon,
 } from 'lucide-react';
 import { UnsavedChangesProvider, useUnsavedChanges } from './UnsavedChangesGuard';
+import { useNavigationLoader } from './NavigationLoader';
 import type { StorageMode } from '@/lib/inquiries-store';
 
 interface Props {
@@ -30,6 +31,24 @@ function AdminShellInner({ storageMode, mailerConfigured, newLeadsCount, childre
   const pathname = usePathname() || '/admin/leads';
   const router = useRouter();
   const guard = useUnsavedChanges();
+  const loader = useNavigationLoader();
+
+  // Prefetch all admin sections once so switching feels instant
+  useEffect(() => {
+    router.prefetch('/admin/leads');
+    router.prefetch('/admin/trips');
+    router.prefetch('/admin/gallery');
+  }, [router]);
+
+  const go = (href: string) => {
+    if (pathname === href) return;
+    if (guard?.isDirty) {
+      guard.navigate(href);
+      return;
+    }
+    loader?.start(href);
+    router.push(href);
+  };
 
   const handleLogout = async () => {
     const doLogout = async () => {
@@ -50,7 +69,7 @@ function AdminShellInner({ storageMode, mailerConfigured, newLeadsCount, childre
         <div className="flex flex-wrap items-center gap-4">
           <button
             type="button"
-            onClick={() => (guard ? guard.navigate('/admin/leads') : router.push('/admin/leads'))}
+            onClick={() => go('/admin/leads')}
             aria-label="TESCA Admin Home"
             className="shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
           >
@@ -118,11 +137,7 @@ function AdminShellInner({ storageMode, mailerConfigured, newLeadsCount, childre
               key={item.href}
               type="button"
               aria-current={active ? 'page' : undefined}
-              onClick={() => {
-                if (pathname === item.href) return;
-                if (guard) guard.navigate(item.href);
-                else router.push(item.href);
-              }}
+              onClick={() => go(item.href)}
               className={`inline-flex min-h-[44px] flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold transition active:scale-[0.97] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ${
                 active
                   ? 'bg-teal-950 text-white shadow-sm'

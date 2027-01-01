@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import FlexCarousel, { type FlexCarouselHandle, type FlexCarouselItem } from './FlexCarousel';
 import { usePhotoMorph } from './PhotoMorphProvider';
+import { useNavigationLoader } from './NavigationLoader';
 import type { Destination } from '@/data/destinations';
 
 interface Props {
@@ -16,6 +17,7 @@ export default function DestinationCarouselSection({ destinations }: Props) {
   const carouselRef = useRef<FlexCarouselHandle | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const morph = usePhotoMorph();
+  const loader = useNavigationLoader();
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -74,6 +76,7 @@ export default function DestinationCarouselSection({ destinations }: Props) {
                   isMobile ? '18px' : '22px'
                 );
               }
+              loader?.start(item.href);
               router.push(item.href);
             }
           }}

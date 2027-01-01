@@ -6,6 +6,7 @@ import WhatsAppFloat from '@/components/WhatsAppFloat';
 import PublicChrome from '@/components/PublicChrome';
 import RevealObserver from '@/components/RevealObserver';
 import { PhotoMorphProvider } from '@/components/PhotoMorphProvider';
+import { NavigationLoaderProvider } from '@/components/NavigationLoader';
 import { SITE } from '@/data/site';
 import '@/styles/flex-carousel.css';
 import '@/styles/masonry.css';
@@ -113,19 +114,21 @@ export default function RootLayout({
           Skip to main content
         </a>
 
-        <PhotoMorphProvider>
-          <PublicChrome>
-            <Navbar />
-          </PublicChrome>
+        <NavigationLoaderProvider>
+          <PhotoMorphProvider>
+            <PublicChrome>
+              <Navbar />
+            </PublicChrome>
 
-          <main id="main-content">{children}</main>
+            <main id="main-content">{children}</main>
 
-          <PublicChrome>
-            <Footer />
-            <WhatsAppFloat />
-          </PublicChrome>
-          <RevealObserver />
-        </PhotoMorphProvider>
+            <PublicChrome>
+              <Footer />
+              <WhatsAppFloat />
+            </PublicChrome>
+            <RevealObserver />
+          </PhotoMorphProvider>
+        </NavigationLoaderProvider>
       </body>
     </html>
   );
