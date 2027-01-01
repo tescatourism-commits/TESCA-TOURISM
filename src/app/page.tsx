@@ -9,6 +9,7 @@ import HomeFaq from '@/components/HomeFaq';
 import TripInquiryForm from '@/components/TripInquiryForm';
 import ScrollReveal from '@/components/ScrollReveal';
 import TescaGroupSection from '@/components/TescaGroupSection';
+import { MorphLink } from '@/components/PhotoMorphProvider';
 import { getAllDestinations } from '@/lib/content-store';
 import { SITE, TRUST_STATS, TRAVEL_PILLARS, TESTIMONIALS, buildWhatsAppUrl } from '@/data/site';
 
@@ -211,11 +212,14 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <ScrollReveal className="lg:col-span-7">
-              <Link
+              <MorphLink
                 href={`/destinations/${shimlaManali.slug}`}
-                className="group relative flex h-full min-h-[420px] sm:min-h-[490px] overflow-hidden rounded-[2rem] bg-teal-950 shadow-[0_24px_56px_-24px_rgba(4,32,34,0.28)] flex-col justify-end p-7 sm:p-10 text-white"
+                morphSrc={shimlaManali.image}
+                morphAlt={shimlaManali.imageAlt}
+                className="group relative flex h-full min-h-[420px] sm:min-h-[490px] overflow-hidden rounded-[2rem] bg-teal-950 shadow-[0_24px_56px_-24px_rgba(4,32,34,0.28)] flex-col justify-end p-7 sm:p-10 text-white active:scale-[0.99] transition-transform"
               >
                 <img
+                  data-morph-source
                   src={shimlaManali.image}
                   alt={shimlaManali.imageAlt}
                   width={1000}
@@ -255,16 +259,19 @@ export default async function HomePage() {
                     </span>
                   </div>
                 </div>
-              </Link>
+              </MorphLink>
             </ScrollReveal>
 
             <div className="lg:col-span-5 flex flex-col gap-6">
               <ScrollReveal delay={0.08} className="flex-1">
-                <Link
+                <MorphLink
                   href={`/destinations/${shimlaWeekend.slug}`}
-                  className="group relative flex h-full min-h-[230px] overflow-hidden rounded-[2rem] bg-teal-950 shadow-card flex-col justify-end p-6 text-white"
+                  morphSrc={shimlaWeekend.image}
+                  morphAlt={shimlaWeekend.imageAlt}
+                  className="group relative flex h-full min-h-[230px] overflow-hidden rounded-[2rem] bg-teal-950 shadow-card flex-col justify-end p-6 text-white active:scale-[0.99] transition-transform"
                 >
                   <img
+                    data-morph-source
                     src={shimlaWeekend.image}
                     alt={shimlaWeekend.imageAlt}
                     width={800}
@@ -291,7 +298,7 @@ export default async function HomePage() {
                       </span>
                     </div>
                   </div>
-                </Link>
+                </MorphLink>
               </ScrollReveal>
 
               <ScrollReveal delay={0.14} className="flex-1">
@@ -323,11 +330,14 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <ScrollReveal>
-              <Link
+              <MorphLink
                 href={`/destinations/${kashmir.slug}`}
-                className="group relative min-h-[260px] overflow-hidden rounded-[2rem] bg-teal-950 shadow-card flex flex-col justify-end p-7 text-white"
+                morphSrc={kashmir.image}
+                morphAlt={kashmir.imageAlt}
+                className="group relative min-h-[260px] overflow-hidden rounded-[2rem] bg-teal-950 shadow-card flex flex-col justify-end p-7 text-white active:scale-[0.99] transition-transform"
               >
                 <img
+                  data-morph-source
                   src={kashmir.image}
                   alt={kashmir.imageAlt}
                   width={800}
@@ -350,7 +360,7 @@ export default async function HomePage() {
                     <span className="font-display text-2xl font-bold">{kashmir.priceFrom}</span>
                   </div>
                 </div>
-              </Link>
+              </MorphLink>
             </ScrollReveal>
 
             <ScrollReveal delay={0.1}>
@@ -437,11 +447,14 @@ export default async function HomePage() {
                 delay={i * 0.05}
                 className={i === 0 ? 'lg:col-span-2' : ''}
               >
-                <Link
+                <MorphLink
                   href={`/destinations/${dest.slug}`}
-                  className="group relative flex min-h-[300px] lg:min-h-[340px] h-full overflow-hidden rounded-[2rem] border border-white/10 flex-col justify-end p-6 sm:p-8"
+                  morphSrc={dest.image}
+                  morphAlt={dest.imageAlt}
+                  className="group relative flex min-h-[300px] lg:min-h-[340px] h-full overflow-hidden rounded-[2rem] border border-white/10 flex-col justify-end p-6 sm:p-8 active:scale-[0.99] transition-transform"
                 >
                   <img
+                    data-morph-source
                     src={dest.image}
                     alt={dest.imageAlt}
                     width={900}
@@ -463,7 +476,7 @@ export default async function HomePage() {
                       </span>
                     </div>
                   </div>
-                </Link>
+                </MorphLink>
               </ScrollReveal>
             ))}
           </div>

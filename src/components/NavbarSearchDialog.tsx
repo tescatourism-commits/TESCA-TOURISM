@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { ArrowUpRight, Calendar, Search, Sparkles, X } from 'lucide-react';
+import { MorphLink } from './PhotoMorphProvider';
 import WhatsAppIcon from './WhatsAppIcon';
 import { DESTINATIONS } from '@/data/destinations';
 import { buildWhatsAppUrl } from '@/data/site';
@@ -254,13 +254,16 @@ export default function NavbarSearchDialog({ open, onClose }: Props) {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {outcome.results.map((dest) => (
-              <Link
+              <MorphLink
                 key={dest.slug}
                 href={`/destinations/${dest.slug}`}
+                morphSrc={dest.image}
+                morphAlt={dest.imageAlt}
                 onClick={onClose}
-                className="group flex items-center gap-3.5 rounded-2xl bg-white/75 backdrop-blur-md border border-white/70 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_-10px_rgba(4,32,34,0.14)] transition hover:-translate-y-0.5 hover:bg-white/92 hover:shadow-[0_14px_28px_-12px_rgba(4,32,34,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+                className="group flex items-center gap-3.5 rounded-2xl bg-white/75 backdrop-blur-md border border-white/70 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_-10px_rgba(4,32,34,0.14)] transition hover:-translate-y-0.5 hover:bg-white/92 hover:shadow-[0_14px_28px_-12px_rgba(4,32,34,0.2)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
               >
                 <img
+                  data-morph-source
                   src={dest.image}
                   alt={dest.imageAlt}
                   width={96}
@@ -293,7 +296,7 @@ export default function NavbarSearchDialog({ open, onClose }: Props) {
                     </span>
                   </div>
                 </div>
-              </Link>
+              </MorphLink>
             ))}
           </div>
         </div>

@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Copy,
   Eye,
-  Loader2,
   Mail,
   MessageSquareText,
   Phone,
@@ -20,6 +21,7 @@ import AnimatedDropdown from './AnimatedDropdown';
 import ConfirmAlertDialog from './ConfirmAlertDialog';
 import LeadDetailsModal, { getDestinationFlag } from './LeadDetailsModal';
 import ReasonPromptDialog from './ReasonPromptDialog';
+import { AdminLeadsSkeleton } from './Skeleton';
 import WhatsAppTemplateMenu from './WhatsAppTemplateMenu';
 import type { InquiryRecord } from '@/lib/inquiries-store';
 import { INQUIRY_STATUSES, type InquiryStatusValue } from '@/lib/validation';
@@ -65,6 +67,7 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
   const [savingId, setSavingId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [detailLeadId, setDetailLeadId] = useState<string | null>(null);
+  const [copiedPhoneId, setCopiedPhoneId] = useState<string | null>(null);
 
   const [reasonPrompt, setReasonPrompt] = useState<{
     id: string;
@@ -312,6 +315,22 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
     });
   };
 
+  const handleCopyPhone = useCallback(
+    async (id: string, phone: string) => {
+      try {
+        await navigator.clipboard.writeText(`+91 ${phone}`);
+        setCopiedPhoneId(id);
+        showToast(`Copied +91 ${phone}`);
+        window.setTimeout(() => {
+          setCopiedPhoneId((curr) => (curr === id ? null : curr));
+        }, 1600);
+      } catch {
+        showToast('Could not copy phone number.');
+      }
+    },
+    [showToast]
+  );
+
   const detailLead = items.find((l) => l.id === detailLeadId) ?? null;
   const todayIso = getTodayIso();
 
@@ -468,19 +487,16 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
 
       {/* Body */}
       {loading && items.length === 0 ? (
-        <div className="rounded-3xl border border-teal-950/10 bg-white p-12 text-center text-sm text-ink-muted">
-          <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-teal-600" aria-hidden="true" />
-          Loading leads...
-        </div>
+        <AdminLeadsSkeleton rows={5} />
       ) : items.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-teal-950/20 bg-white p-12 text-center space-y-2">
+        <div className="crossfade-in rounded-3xl border border-dashed border-teal-950/20 bg-white p-12 text-center space-y-2">
           <p className="font-editorial text-2xl text-teal-950">No leads found</p>
           <p className="text-sm text-ink-muted">
             New trip inquiries from the website will appear here automatically.
           </p>
         </div>
       ) : (
-        <>
+        <div className="crossfade-in">
           {/* Desktop Table View */}
           <div className="hidden lg:block relative rounded-3xl border border-teal-950/10 bg-white shadow-card overflow-hidden">
             <div
@@ -596,6 +612,19 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
                               <Phone className="h-3 w-3 text-teal-600 shrink-0" aria-hidden="true" />
                               +91 {item.phone}
                             </a>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyPhone(item.id, item.phone)}
+                              aria-label={`Copy phone number for ${item.fullName}`}
+                              title="Copy phone number"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-teal-950/10 bg-canvas text-ink-muted transition hover:border-teal-600 hover:text-teal-700 active:scale-90 cursor-pointer"
+                            >
+                              {copiedPhoneId === item.id ? (
+                                <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+                              ) : (
+                                <Copy className="h-3 w-3" aria-hidden="true" />
+                              )}
+                            </button>
                             <WhatsAppTemplateMenu
                               name={item.fullName}
                               phone={item.phone}
@@ -838,7 +867,7 @@ export default function AdminLeadsPanel({ onUnauthorized, onNewCountChange }: Pr
               );
             })}
           </div>
-        </>
+        </div>
       )}
 
       {/* Full Lead Details + Follow-Up Call Timeline Modal */}

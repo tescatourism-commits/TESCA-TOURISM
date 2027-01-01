@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ArrowUpRight, MapPin } from 'lucide-react';
 import TripInquiryForm from '@/components/TripInquiryForm';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
@@ -65,9 +66,23 @@ export default function ContactPage() {
               Surat Offices
             </h2>
             {SITE.branches.map((branch) => (
-              <div key={branch.name} className="space-y-1 text-sm">
+              <div
+                key={branch.name}
+                className="rounded-2xl border border-teal-950/10 bg-white p-4 shadow-card space-y-2 text-sm"
+              >
                 <p className="font-bold text-teal-950">{branch.name}</p>
                 <p className="text-ink-soft leading-relaxed">{branch.address}</p>
+                <p className="text-xs font-semibold text-amber-700">{branch.hours}</p>
+                <a
+                  href={branch.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-amber-600 transition-colors"
+                >
+                  <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Open in Google Maps
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
               </div>
             ))}
           </div>

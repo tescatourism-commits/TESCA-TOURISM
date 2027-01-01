@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import CurvedDivider from '@/components/CurvedDivider';
 import TescaGroupSection from '@/components/TescaGroupSection';
-import { SITE } from '@/data/site';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
+import { SITE, buildWhatsAppUrl } from '@/data/site';
 
 export const metadata: Metadata = {
   title: 'About Us | TESCA Tourism — Surat Since 2005',
@@ -10,6 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
+  const headWa = buildWhatsAppUrl(
+    `Hi ${SITE.tourismHead.name}, I'd like help planning a holiday with TESCA Tourism.`
+  );
+
   return (
     <>
       <section className="pt-32 pb-14 bg-canvas-soft">
@@ -44,6 +50,59 @@ export default function AboutPage() {
         <CurvedDivider fill="#faf9f6" variant="wave" />
       </div>
 
+      {/* Leadership / Tourism Head */}
+      <section className="pt-14 pb-4 bg-canvas">
+        <div className="container-ed">
+          <div className="mx-auto max-w-4xl rounded-[2rem] border border-teal-950/10 bg-white p-6 sm:p-10 shadow-card">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+              <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-teal-700 via-teal-800 to-teal-950 font-editorial text-3xl sm:text-4xl font-medium text-white shadow-md">
+                {SITE.tourismHead.initials}
+              </div>
+
+              <div className="flex-1 space-y-3">
+                <div className="space-y-1">
+                  <span className="inline-flex items-center rounded-full border border-amber-500/25 bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">
+                    {SITE.tourismHead.role}
+                  </span>
+                  <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-teal-950 leading-tight">
+                    {SITE.tourismHead.name}
+                  </h2>
+                </div>
+                <p className="text-sm sm:text-base leading-relaxed text-ink-soft">
+                  {SITE.tourismHead.summary}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                  <a
+                    href={headWa}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-whatsapp !min-h-[42px] !px-4 !py-2 !text-xs sm:!text-sm"
+                  >
+                    <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                    WhatsApp
+                  </a>
+                  <a
+                    href={`tel:+91${SITE.phoneRaw}`}
+                    className="btn-outline-dark !min-h-[42px] !px-4 !py-2 !text-xs sm:!text-sm"
+                  >
+                    <Phone className="h-4 w-4 text-teal-600 shrink-0" aria-hidden="true" />
+                    {SITE.phoneDisplay}
+                  </a>
+                  <a
+                    href={`mailto:${SITE.email}`}
+                    className="btn-outline-dark !min-h-[42px] !px-4 !py-2 !text-xs sm:!text-sm"
+                  >
+                    <Mail className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
+                    {SITE.email}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <TescaGroupSection />
 
       <div className="bg-canvas">
@@ -59,11 +118,23 @@ export default function AboutPage() {
             {SITE.branches.map((b) => (
               <div
                 key={b.name}
-                className="rounded-3xl border border-teal-950/10 bg-white p-8 shadow-card space-y-2"
+                className="flex flex-col justify-between gap-4 rounded-3xl border border-teal-950/10 bg-white p-8 shadow-card"
               >
-                <h3 className="font-display text-xl font-bold text-teal-950">{b.name}</h3>
-                <p className="text-sm text-ink-soft leading-relaxed">{b.address}</p>
-                <p className="text-xs font-semibold text-amber-700 pt-1">{b.hours}</p>
+                <div className="space-y-2">
+                  <h3 className="font-display text-xl font-bold text-teal-950">{b.name}</h3>
+                  <p className="text-sm text-ink-soft leading-relaxed">{b.address}</p>
+                  <p className="text-xs font-semibold text-amber-700 pt-1">{b.hours}</p>
+                </div>
+                <a
+                  href={b.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline-dark !min-h-[42px] !px-4 !py-2 !text-xs w-fit active:scale-[0.97]"
+                >
+                  <MapPin className="h-4 w-4 text-teal-600 shrink-0" aria-hidden="true" />
+                  Open in Google Maps
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
               </div>
             ))}
           </div>

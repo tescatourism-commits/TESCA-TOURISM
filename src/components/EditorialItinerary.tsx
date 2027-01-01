@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Calendar, Check, ShieldCheck } from 'lucide-react';
+import { MorphLink, usePhotoMorph } from './PhotoMorphProvider';
 import WhatsAppIcon from './WhatsAppIcon';
 import type { Destination } from '@/data/destinations';
 import { buildWhatsAppUrl } from '@/data/site';
@@ -14,6 +15,8 @@ interface Props {
 export default function EditorialItinerary({ destinations }: Props) {
   const [selectedSlug, setSelectedSlug] = useState(destinations[0]?.slug ?? '');
   const active = destinations.find((d) => d.slug === selectedSlug) ?? destinations[0];
+  const heroImgRef = useRef<HTMLImageElement | null>(null);
+  const morph = usePhotoMorph();
 
   if (!active) return null;
 
@@ -50,18 +53,27 @@ export default function EditorialItinerary({ destinations }: Props) {
       </div>
 
       <div
+        key={active.slug}
         role="tabpanel"
-        className="grid grid-cols-1 gap-8 lg:grid-cols-12 rounded-[2rem] border border-teal-950/10 bg-white p-5 sm:p-8 lg:p-10 shadow-[0_24px_60px_-28px_rgba(4,32,34,0.16)]"
+        className="crossfade-in grid grid-cols-1 gap-8 lg:grid-cols-12 rounded-[2rem] border border-teal-950/10 bg-white p-5 sm:p-8 lg:p-10 shadow-[0_24px_60px_-28px_rgba(4,32,34,0.16)]"
       >
         <div className="lg:col-span-5 flex flex-col justify-between gap-6">
           <div className="space-y-5">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-teal-950/10">
+            <MorphLink
+              href={`/destinations/${active.slug}`}
+              morphSrc={active.image}
+              morphAlt={active.imageAlt}
+              aria-label={`View full ${active.name} trip`}
+              className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-teal-950/10"
+            >
               <img
+                ref={heroImgRef}
+                data-morph-source
                 src={active.image}
                 alt={active.imageAlt}
                 width={800}
                 height={600}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-teal-950/70 via-transparent to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 text-white">
@@ -70,7 +82,7 @@ export default function EditorialItinerary({ destinations }: Props) {
                 </p>
                 <h3 className="font-editorial text-3xl font-medium mt-0.5">{active.name}</h3>
               </div>
-            </div>
+            </MorphLink>
 
             <p className="text-sm leading-relaxed text-ink-soft">{active.editorialIntro}</p>
 
@@ -120,6 +132,16 @@ export default function EditorialItinerary({ destinations }: Props) {
               </a>
               <Link
                 href={`/destinations/${active.slug}`}
+                onClick={() => {
+                  if (heroImgRef.current) {
+                    morph?.startMorphFromElement(
+                      `/destinations/${active.slug}`,
+                      heroImgRef.current,
+                      active.image,
+                      active.imageAlt
+                    );
+                  }
+                }}
                 className="btn-outline-dark flex-1 !text-[13px]"
               >
                 Full Trip Plan

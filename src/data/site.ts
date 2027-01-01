@@ -9,16 +9,27 @@ export const SITE = {
   whatsappNumber: '919924960609',
   foundedYear: 2005,
   parentOrg: 'TESCA Group (Visa Consultancy • Spoken English • Tourism)',
+  tourismHead: {
+    name: 'Kishan Mandanka',
+    role: 'Tourism Head',
+    initials: 'KM',
+    summary:
+      'Leading TESCA Tourism in Surat — overseeing every India and international holiday plan, hotel selection, and smooth guest support from first inquiry to safe return home.',
+  },
   branches: [
     {
       name: 'Simada Naka Head Office',
       address: '110, 111, 112, Royal Arcade, Opp. Deep Kamal Mall, Sarthana Jakatnaka, Surat, Gujarat 395006',
       hours: 'Mon – Sat: 10:00 AM – 7:00 PM',
+      mapUrl:
+        'https://www.google.com/maps/search/?api=1&query=Royal+Arcade+Opp+Deep+Kamal+Mall+Sarthana+Jakatnaka+Surat+Gujarat+395006',
     },
     {
       name: 'Mota Varachha Branch',
       address: '106–107, Ambika Pinnacle, Lajamni Chowk, Mota Varachha, Surat, Gujarat 394101',
       hours: 'Mon – Sat: 10:00 AM – 7:00 PM',
+      mapUrl:
+        'https://www.google.com/maps/search/?api=1&query=Ambika+Pinnacle+Lajamni+Chowk+Mota+Varachha+Surat+Gujarat+394101',
     },
   ],
   sisterSites: [

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowUpRight, MapPin } from 'lucide-react';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 import { getAllDestinations } from '@/lib/content-store';
 
@@ -138,10 +139,20 @@ export default async function Footer() {
             </h3>
             <div className="space-y-4 text-sm text-white/90">
               {SITE.branches.map((branch) => (
-                <div key={branch.name}>
+                <div key={branch.name} className="space-y-1">
                   <p className="font-semibold text-white">{branch.name}</p>
-                  <p className="mt-0.5 leading-relaxed">{branch.address}</p>
-                  <p className="mt-0.5 text-xs text-white/75">{branch.hours}</p>
+                  <p className="leading-relaxed">{branch.address}</p>
+                  <p className="text-xs text-white/75">{branch.hours}</p>
+                  <a
+                    href={branch.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 pt-0.5 text-xs font-semibold text-amber-300 hover:text-white transition-colors underline decoration-amber-300/40 underline-offset-4"
+                  >
+                    <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    View on Map
+                    <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  </a>
                 </div>
               ))}
             </div>

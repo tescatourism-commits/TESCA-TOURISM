@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import FlexCarousel, { type FlexCarouselHandle, type FlexCarouselItem } from './FlexCarousel';
+import { usePhotoMorph } from './PhotoMorphProvider';
 import type { Destination } from '@/data/destinations';
 
 interface Props {
@@ -13,6 +14,8 @@ interface Props {
 export default function DestinationCarouselSection({ destinations }: Props) {
   const router = useRouter();
   const carouselRef = useRef<FlexCarouselHandle | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const morph = usePhotoMorph();
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -33,7 +36,7 @@ export default function DestinationCarouselSection({ destinations }: Props) {
 
   return (
     <div className="space-y-2 sm:space-y-4">
-      <div className="relative h-[390px] w-full sm:h-[520px] lg:h-[560px]">
+      <div ref={containerRef} className="relative h-[390px] w-full sm:h-[520px] lg:h-[560px]">
         <FlexCarousel
           ref={carouselRef}
           items={items}
@@ -53,7 +56,26 @@ export default function DestinationCarouselSection({ destinations }: Props) {
           interval={4.5}
           captions
           onSelect={(_, item) => {
-            if (item.href) router.push(item.href);
+            if (item.href) {
+              const box = containerRef.current?.getBoundingClientRect();
+              if (box && morph) {
+                const cardH = box.height * 0.62;
+                const cardW = Math.min(box.width * (isMobile ? 0.78 : 0.44), cardH * 1.45);
+                morph.startMorphFromRect(
+                  item.href,
+                  {
+                    top: box.top + (box.height - cardH) / 2,
+                    left: box.left + (box.width - cardW) / 2,
+                    width: cardW,
+                    height: cardH,
+                  },
+                  item.src,
+                  item.alt,
+                  isMobile ? '18px' : '22px'
+                );
+              }
+              router.push(item.href);
+            }
           }}
         />
 

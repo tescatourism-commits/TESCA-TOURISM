@@ -239,6 +239,36 @@
   animation: slow-pan 26s ease-in-out infinite;
 }
 
+@keyframes tesca-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 119, 121, 0.06) 0%,
+    rgba(6, 119, 121, 0.12) 45%,
+    rgba(255, 255, 255, 0.72) 52%,
+    rgba(6, 119, 121, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: tesca-shimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes tesca-crossfade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.crossfade-in {
+  animation: tesca-crossfade-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .font-editorial {
   font-family: var(--font-editorial);
 }
@@ -255,7 +285,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-slow-pan {
+  .animate-slow-pan,
+  .skeleton {
+    animation: none;
+  }
+  .crossfade-in {
     animation: none;
   }
   .reveal {

@@ -227,6 +227,24 @@ export async function getAllGalleryImages(): Promise<GalleryImageRecord[]> {
   }
 }
 
+export async function getGalleryImageById(id: string): Promise<GalleryImageRecord | undefined> {
+  if (!hasDatabaseUrl()) {
+    const list = process.env.NODE_ENV !== 'production' ? getDevGallery() : DEFAULT_GALLERY_IMAGES;
+    return list.find((g) => g.id === id);
+  }
+  try {
+    await ensureGallerySeeded();
+    const rows = await getDb()
+      .select()
+      .from(galleryImagesTable)
+      .where(eq(galleryImagesTable.id, id))
+      .limit(1);
+    return rows[0] ? rowToGallery(rows[0]) : undefined;
+  } catch {
+    return DEFAULT_GALLERY_IMAGES.find((g) => g.id === id);
+  }
+}
+
 /* ─── ADMIN WRITERS (fail closed in production without DATABASE_URL) ─── */
 
 export async function upsertDestination(input: ManagedDestination): Promise<ManagedDestination> {

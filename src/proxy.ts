@@ -34,18 +34,25 @@ export function proxy(request: NextRequest) {
   }
 
   if (onAdminHost) {
-    // admin.tescatourism.com/ or admin.localhost:3000/ -> serves /admin
+    // admin.tescatourism.com/ or admin.localhost:3000/ -> serves /admin (redirects to /admin/leads)
     if (pathname === '/' || pathname === '') {
       const url = request.nextUrl.clone();
-      url.pathname = '/admin';
+      url.pathname = '/admin/leads';
       return NextResponse.rewrite(url);
     }
     if (pathname === '/admin' || pathname.startsWith('/admin/')) {
       return NextResponse.next();
     }
+    // Support clean subdomain paths like /leads, /trips, /trips/shimla-manali, /gallery
+    const cleanAdminSections = ['/leads', '/trips', '/gallery'];
+    if (cleanAdminSections.some((sec) => pathname === sec || pathname.startsWith(`${sec}/`))) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/admin${pathname}`;
+      return NextResponse.rewrite(url);
+    }
     // Keep admin subdomain scoped purely to the admin panel
     const url = request.nextUrl.clone();
-    url.pathname = '/admin';
+    url.pathname = '/admin/leads';
     return NextResponse.rewrite(url);
   }
 

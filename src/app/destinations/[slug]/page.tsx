@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import CurvedDivider from '@/components/CurvedDivider';
+import ItineraryAccordion from '@/components/ItineraryAccordion';
+import { DestinationHeroPhoto, MorphLink } from '@/components/PhotoMorphProvider';
 import { getAllDestinations, getDestinationRecord } from '@/lib/content-store';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
@@ -51,12 +53,10 @@ export default async function DestinationDetailPage({
   return (
     <>
       <section className="relative min-h-[70vh] flex flex-col justify-end bg-teal-950 text-white pt-32 pb-20 overflow-hidden">
-        <img
+        <DestinationHeroPhoto
+          slug={dest.slug}
           src={dest.image}
           alt={dest.imageAlt}
-          width={1600}
-          height={1000}
-          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div
@@ -134,31 +134,7 @@ export default async function DestinationDetailPage({
                 <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-teal-950">
                   Day-by-Day Plan
                 </h2>
-                <div className="divide-y divide-teal-950/10 rounded-3xl border border-teal-950/10 bg-white px-6 sm:px-8 shadow-card">
-                  {dest.itinerary.map((step, i) => (
-                    <details key={step.day} className="group py-5" open={i < 2}>
-                      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 marker:hidden focus-visible:outline-2 focus-visible:outline-teal-600 rounded-lg">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-left">
-                          <span className="w-fit rounded-md bg-teal-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                            {step.day}
-                          </span>
-                          <span className="font-display text-base sm:text-lg font-bold text-teal-950">
-                            {step.title}
-                          </span>
-                        </div>
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-teal-950/15 text-teal-700 transition-transform group-open:rotate-45 group-open:bg-teal-950 group-open:text-white">
-                          +
-                        </span>
-                      </summary>
-                      <div className="mt-3 sm:pl-[84px] space-y-2">
-                        <p className="text-sm leading-relaxed text-ink-soft">{step.summary}</p>
-                        <p className="text-xs font-semibold text-amber-700">
-                          Top spot: {step.highlight}
-                        </p>
-                      </div>
-                    </details>
-                  ))}
-                </div>
+                <ItineraryAccordion steps={dest.itinerary} />
               </div>
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -260,13 +236,16 @@ export default async function DestinationDetailPage({
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {related.map((r) => (
-              <Link
+              <MorphLink
                 key={r.slug}
                 href={`/destinations/${r.slug}`}
-                className="group overflow-hidden rounded-3xl border border-teal-950/10 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-card-hover"
+                morphSrc={r.image}
+                morphAlt={r.imageAlt}
+                className="group overflow-hidden rounded-3xl border border-teal-950/10 bg-white shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-card-hover active:scale-[0.99]"
               >
                 <div className="aspect-[4/3] overflow-hidden bg-teal-950/10">
                   <img
+                    data-morph-source
                     src={r.image}
                     alt={r.imageAlt}
                     width={600}
@@ -284,7 +263,7 @@ export default async function DestinationDetailPage({
                   </div>
                   <span className="font-display text-lg font-bold text-amber-600">{r.priceFrom}</span>
                 </div>
-              </Link>
+              </MorphLink>
             ))}
           </div>
         </div>
