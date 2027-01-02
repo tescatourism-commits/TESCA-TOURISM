@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import AdminImagePicker from './AdminImagePicker';
 import AnimatedDropdown from './AnimatedDropdown';
+import { CharCounter } from './CharCounter';
 import SpellCheckHint from './SpellCheckHint';
 import { useToast } from './Toaster';
 import { useUnsavedChanges } from './UnsavedChangesGuard';
@@ -150,9 +151,81 @@ function serializeSnapshot(s: TripFormSnapshot): string {
   });
 }
 
+const FIELD_LABELS: Record<string, string> = {
+  name: 'Plan Name',
+  slug: 'URL Slug',
+  country: 'Country',
+  regionLabel: 'Region Label',
+  duration: 'Duration',
+  priceFrom: 'Starting Price',
+  priceNote: 'Price Note',
+  bestSeason: 'Best Season',
+  visaStatus: 'Visa Status',
+  sortOrder: 'Display Order',
+  eyebrow: 'Badge Label',
+  image: 'Trip Cover Photo',
+  imageAlt: 'Photo Description',
+  tagline: 'Short Tagline',
+  editorialIntro: 'Trip Overview',
+  idealFor: 'Good for Tags',
+  highlights: 'Highlights',
+  inclusions: 'Included Items',
+  exclusions: 'Not Included Items',
+  itinerary: 'Day-by-Day Plan',
+};
+
+function getTripFieldLabel(key: string): string {
+  if (FIELD_LABELS[key]) return FIELD_LABELS[key];
+  const listMatch = key.match(/^(highlights|inclusions|exclusions)\.(\d+)$/);
+  if (listMatch) {
+    const names: Record<string, string> = {
+      highlights: 'Highlight',
+      inclusions: 'Included item',
+      exclusions: 'Not included item',
+    };
+    return `${names[listMatch[1]]} #${Number(listMatch[2]) + 1}`;
+  }
+  const dayMatch = key.match(/^itinerary\.(\d+)\.(day|title|summary|highlight)$/);
+  if (dayMatch) {
+    const sub: Record<string, string> = {
+      day: 'Label',
+      title: 'Title',
+      summary: 'Summary',
+      highlight: 'Top Spot',
+    };
+    return `Day ${Number(dayMatch[1]) + 1} ${sub[dayMatch[2]]}`;
+  }
+  return 'Field';
+}
+
+function scrollToFirstFieldError() {
+  window.requestAnimationFrame(() => {
+    const el = document.querySelector<HTMLElement>('[data-field-error="true"]');
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const container = el.parentElement;
+    const focusable = container?.querySelector<HTMLElement>('input, textarea, select, button');
+    if (focusable) {
+      focusable.focus({ preventScroll: true });
+      focusable.classList.add('ring-2', 'ring-red-400', 'border-red-400');
+      window.setTimeout(() => {
+        focusable.classList.remove('ring-2', 'ring-red-400', 'border-red-400');
+      }, 2200);
+    }
+  });
+}
+
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="mt-1 text-xs font-medium text-red-600">{message}</p>;
+  return (
+    <p
+      data-field-error="true"
+      role="alert"
+      className="mt-1 text-xs font-medium text-red-600"
+    >
+      {message}
+    </p>
+  );
 }
 
 function StringListEditor({
@@ -166,6 +239,8 @@ function StringListEditor({
   onClearError,
   onAutoCorrect,
   onChange,
+  maxLength = 240,
+  maxItems = 20,
 }: {
   title: string;
   hint: string;
@@ -177,6 +252,8 @@ function StringListEditor({
   onClearError: (key: string) => void;
   onAutoCorrect: (value: string, apply: (next: string) => void) => void;
   onChange: (next: string[]) => void;
+  maxLength?: number;
+  maxItems?: number;
 }) {
   const dotClass =
     tone === 'amber'
@@ -206,6 +283,7 @@ function StringListEditor({
   };
 
   const addItem = () => {
+    if (items.length >= maxItems) return;
     onChange([...items, '']);
   };
 
@@ -213,13 +291,19 @@ function StringListEditor({
     <div className="rounded-2xl border border-teal-950/10 bg-canvas-soft/60 p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h5 className="text-xs font-bold uppercase tracking-wider text-teal-950">{title}</h5>
+          <h5 className="text-xs font-bold uppercase tracking-wider text-teal-950">
+            {title}{' '}
+            <span className={`font-semibold normal-case tracking-normal tabular-nums ${items.length >= maxItems ? 'text-red-600' : 'text-ink-muted'}`}>
+              ({items.length}/{maxItems})
+            </span>
+          </h5>
           <p className="text-[11px] text-ink-muted">{hint}</p>
         </div>
         <button
           type="button"
           onClick={addItem}
-          className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border border-teal-950/15 bg-white px-3 text-[11px] font-bold text-teal-800 hover:border-teal-600 active:scale-[0.96] cursor-pointer"
+          disabled={items.length >= maxItems}
+          className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border border-teal-950/15 bg-white px-3 text-[11px] font-bold text-teal-800 hover:border-teal-600 active:scale-[0.96] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <Plus className="h-3 w-3" aria-hidden="true" />
           Add
@@ -234,6 +318,7 @@ function StringListEditor({
               <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
               <input
                 type="text"
+                maxLength={maxLength}
                 spellCheck
                 autoCorrect="on"
                 value={val}
@@ -248,6 +333,7 @@ function StringListEditor({
                 placeholder={placeholder}
                 className="min-h-[40px] flex-1 rounded-xl border border-teal-950/12 bg-white px-3 text-xs sm:text-sm text-ink placeholder:text-ink-muted/65 outline-none focus:border-teal-600"
               />
+              <CharCounter value={val} max={maxLength} className="hidden sm:inline" />
               <button
                 type="button"
                 onClick={() => removeAt(idx)}
@@ -256,6 +342,9 @@ function StringListEditor({
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
+            </div>
+            <div className="flex justify-end pl-4 sm:hidden">
+              <CharCounter value={val} max={maxLength} />
             </div>
             <SpellCheckHint
               value={val}
@@ -476,6 +565,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
   const duplicateDay = (idx: number) => {
     clearItineraryErrors();
     setPlan((prev) => {
+      if (prev.itinerary.length >= 25) return prev;
       const copy = { ...prev.itinerary[idx] };
       const next = [...prev.itinerary];
       next.splice(idx + 1, 0, {
@@ -560,9 +650,14 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
     if (!parsed.success) {
       const nextErrors = mapIssuesToFields(parsed.error.issues, listIndexMaps);
       setFieldErrors(nextErrors);
-      const msg = `Please fix ${Object.keys(nextErrors).length} highlighted field(s) before saving.`;
+      const entries = Object.entries(nextErrors);
+      const [firstKey, firstErr] = entries[0] ?? ['', 'Please check the highlighted fields.'];
+      const label = firstKey ? getTripFieldLabel(firstKey) : 'Form';
+      const extra = entries.length > 1 ? ` (+${entries.length - 1} more)` : '';
+      const msg = `${label}: ${firstErr}${extra}`;
       setError(msg);
-      toast?.error(msg);
+      toast?.error(msg, { duration: 6000 });
+      scrollToFirstFieldError();
       return;
     }
 
@@ -585,12 +680,20 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
         issues?: { path: (string | number)[]; message: string }[];
       };
       if (!res.ok || !data.item) {
+        let msg = data.error ?? 'Failed to save trip plan.';
         if (data.issues?.length) {
-          setFieldErrors(mapIssuesToFields(data.issues, listIndexMaps));
+          const nextErrors = mapIssuesToFields(data.issues, listIndexMaps);
+          setFieldErrors(nextErrors);
+          const entries = Object.entries(nextErrors);
+          if (entries.length > 0) {
+            const [firstKey, firstErr] = entries[0];
+            const extra = entries.length > 1 ? ` (+${entries.length - 1} more)` : '';
+            msg = `${getTripFieldLabel(firstKey)}: ${firstErr}${extra}`;
+          }
+          scrollToFirstFieldError();
         }
-        const msg = data.error ?? 'Failed to save trip plan.';
         setError(msg);
-        toast?.error(msg);
+        toast?.error(msg, { duration: 6000 });
         return;
       }
 
@@ -774,12 +877,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <label htmlFor="plan-name" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Plan Name *
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-name" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Plan Name *
+                </label>
+                <CharCounter value={plan.name} max={80} />
+              </div>
               <input
                 id="plan-name"
                 type="text"
+                maxLength={80}
                 spellCheck
                 autoCorrect="on"
                 value={plan.name}
@@ -805,12 +912,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div>
-              <label htmlFor="plan-slug" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                URL Slug <span className="font-normal normal-case text-ink-muted">(auto if empty)</span>
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-slug" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  URL Slug <span className="font-normal normal-case text-ink-muted">(auto if empty)</span>
+                </label>
+                <CharCounter value={plan.slug} max={80} />
+              </div>
               <input
                 id="plan-slug"
                 type="text"
+                maxLength={80}
                 disabled={!isNew}
                 value={plan.slug}
                 onChange={(e) => {
@@ -847,12 +958,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div>
-              <label htmlFor="plan-country" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Country *
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-country" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Country *
+                </label>
+                <CharCounter value={plan.country} max={60} />
+              </div>
               <input
                 id="plan-country"
                 type="text"
+                maxLength={60}
                 spellCheck
                 autoCorrect="on"
                 value={plan.country}
@@ -876,12 +991,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div>
-              <label htmlFor="plan-region" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Region Label *
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-region" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Region Label *
+                </label>
+                <CharCounter value={plan.regionLabel} max={80} />
+              </div>
               <input
                 id="plan-region"
                 type="text"
+                maxLength={80}
                 spellCheck
                 autoCorrect="on"
                 value={plan.regionLabel}
@@ -905,12 +1024,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div>
-              <label htmlFor="plan-duration" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Duration *
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-duration" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Duration *
+                </label>
+                <CharCounter value={plan.duration} max={60} />
+              </div>
               <input
                 id="plan-duration"
                 type="text"
+                maxLength={60}
                 value={plan.duration}
                 onChange={(e) => {
                   setPlan((prev) => ({ ...prev, duration: e.target.value }));
@@ -945,6 +1068,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
                 <input
                   id="plan-price"
                   type="text"
+                  maxLength={38}
                   inputMode="numeric"
                   value={stripRupeePrefix(plan.priceFrom)}
                   onChange={(e) => {
@@ -967,12 +1091,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="plan-price-note" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Price Note *
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-price-note" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Price Note *
+                </label>
+                <CharCounter value={plan.priceNote} max={160} />
+              </div>
               <input
                 id="plan-price-note"
                 type="text"
+                maxLength={160}
                 spellCheck
                 autoCorrect="on"
                 value={plan.priceNote}
@@ -996,12 +1124,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div>
-              <label htmlFor="plan-season" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Best Season *
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-season" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Best Season *
+                </label>
+                <CharCounter value={plan.bestSeason} max={80} />
+              </div>
               <input
                 id="plan-season"
                 type="text"
+                maxLength={80}
                 spellCheck
                 autoCorrect="on"
                 value={plan.bestSeason}
@@ -1025,12 +1157,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div>
-              <label htmlFor="plan-visa" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Visa Status *
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-visa" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Visa Status *
+                </label>
+                <CharCounter value={plan.visaStatus} max={100} />
+              </div>
               <input
                 id="plan-visa"
                 type="text"
+                maxLength={100}
                 spellCheck
                 autoCorrect="on"
                 value={plan.visaStatus}
@@ -1074,12 +1210,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div>
-              <label htmlFor="plan-eyebrow" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Small Badge Label
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-eyebrow" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Small Badge Label
+                </label>
+                <CharCounter value={plan.eyebrow} max={80} />
+              </div>
               <input
                 id="plan-eyebrow"
                 type="text"
+                maxLength={80}
                 spellCheck
                 autoCorrect="on"
                 value={plan.eyebrow}
@@ -1103,12 +1243,18 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="plan-ideal" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Good For <span className="font-normal normal-case text-ink-muted">(comma separated)</span>
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-ideal" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Good For <span className="font-normal normal-case text-ink-muted">(comma separated)</span>
+                </label>
+                <span className={`tabular-nums text-[11px] leading-none shrink-0 ${idealTags.length >= 12 ? 'text-red-600 font-bold' : 'text-ink-muted'}`}>
+                  {idealTags.length}/12 tags
+                </span>
+              </div>
               <input
                 id="plan-ideal"
                 type="text"
+                maxLength={480}
                 spellCheck
                 autoCorrect="on"
                 value={idealForText}
@@ -1171,12 +1317,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
           />
 
           <div>
-            <label htmlFor="plan-image-alt" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-              Photo Description <span className="font-normal normal-case text-ink-muted">(auto if empty)</span>
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label htmlFor="plan-image-alt" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                Photo Description <span className="font-normal normal-case text-ink-muted">(auto if empty)</span>
+              </label>
+              <CharCounter value={plan.imageAlt} max={200} />
+            </div>
             <input
               id="plan-image-alt"
               type="text"
+              maxLength={200}
               spellCheck
               autoCorrect="on"
               value={plan.imageAlt}
@@ -1208,12 +1358,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
 
           <div className="grid grid-cols-1 gap-4">
             <div>
-              <label htmlFor="plan-tagline" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Short Tagline *
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-tagline" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Short Tagline *
+                </label>
+                <CharCounter value={plan.tagline} max={240} />
+              </div>
               <input
                 id="plan-tagline"
                 type="text"
+                maxLength={240}
                 spellCheck
                 autoCorrect="on"
                 value={plan.tagline}
@@ -1237,12 +1391,16 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
             </div>
 
             <div>
-              <label htmlFor="plan-intro" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-soft">
-                Trip Overview *
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="plan-intro" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  Trip Overview *
+                </label>
+                <CharCounter value={plan.editorialIntro} max={1200} />
+              </div>
               <textarea
                 id="plan-intro"
                 rows={4}
+                maxLength={1200}
                 spellCheck
                 autoCorrect="on"
                 value={plan.editorialIntro}
@@ -1313,27 +1471,32 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
-                5. Day-by-Day Plan ({plan.itinerary.length} days)
+                5. Day-by-Day Plan ({plan.itinerary.length}/25 days)
               </h2>
               <p className="text-xs text-ink-muted">Use arrows to reorder, or duplicate a day to save time.</p>
             </div>
             <button
               type="button"
+              disabled={plan.itinerary.length >= 25}
               onClick={() =>
-                setPlan((prev) => ({
-                  ...prev,
-                  itinerary: [
-                    ...prev.itinerary,
-                    {
-                      day: `Day ${String(prev.itinerary.length + 1).padStart(2, '0')}`,
-                      title: '',
-                      summary: '',
-                      highlight: '',
-                    },
-                  ],
-                }))
+                setPlan((prev) =>
+                  prev.itinerary.length >= 25
+                    ? prev
+                    : {
+                        ...prev,
+                        itinerary: [
+                          ...prev.itinerary,
+                          {
+                            day: `Day ${String(prev.itinerary.length + 1).padStart(2, '0')}`,
+                            title: '',
+                            summary: '',
+                            highlight: '',
+                          },
+                        ],
+                      }
+                )
               }
-              className="btn-outline-dark !min-h-[38px] !px-4 !py-1.5 !text-xs"
+              className="btn-outline-dark !min-h-[38px] !px-4 !py-1.5 !text-xs disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Add Day
@@ -1350,11 +1513,15 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div className="grid flex-1 min-w-[220px] grid-cols-1 gap-3 sm:grid-cols-12">
                     <div className="sm:col-span-3">
-                      <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                        Day Label *
-                      </label>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                          Day Label *
+                        </label>
+                        <CharCounter value={day.day} max={30} />
+                      </div>
                       <input
                         type="text"
+                        maxLength={30}
                         value={day.day}
                         onChange={(e) => updateDay(idx, { day: e.target.value })}
                         placeholder={`Day ${String(idx + 1).padStart(2, '0')}`}
@@ -1363,11 +1530,15 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
                       <FieldError message={fieldErrors[`itinerary.${idx}.day`]} />
                     </div>
                     <div className="sm:col-span-9">
-                      <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                        Day Title *
-                      </label>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                          Day Title *
+                        </label>
+                        <CharCounter value={day.title} max={120} />
+                      </div>
                       <input
                         type="text"
+                        maxLength={120}
                         spellCheck
                         autoCorrect="on"
                         value={day.title}
@@ -1392,9 +1563,10 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
                     <button
                       type="button"
                       onClick={() => duplicateDay(idx)}
+                      disabled={plan.itinerary.length >= 25}
                       title="Duplicate day"
                       aria-label={`Duplicate ${day.day}`}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-teal-950/15 bg-white text-ink-soft hover:border-teal-600 hover:text-teal-700 cursor-pointer"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-teal-950/15 bg-white text-ink-soft hover:border-teal-600 hover:text-teal-700 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -1436,11 +1608,15 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                    Day Summary <span className="font-normal normal-case tracking-normal text-ink-muted/75">(optional — must differ from title)</span>
-                  </label>
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                      Day Summary <span className="font-normal normal-case tracking-normal text-ink-muted/75">(optional — must differ from title)</span>
+                    </label>
+                    <CharCounter value={day.summary} max={800} />
+                  </div>
                   <textarea
                     rows={2}
+                    maxLength={800}
                     spellCheck
                     autoCorrect="on"
                     value={day.summary}
@@ -1461,11 +1637,15 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                    Top Spot / Highlight <span className="font-normal normal-case tracking-normal text-ink-muted/75">(optional — must differ from title &amp; summary)</span>
-                  </label>
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                      Top Spot / Highlight <span className="font-normal normal-case tracking-normal text-ink-muted/75">(optional — must differ from title &amp; summary)</span>
+                    </label>
+                    <CharCounter value={day.highlight} max={160} />
+                  </div>
                   <input
                     type="text"
+                    maxLength={160}
                     spellCheck
                     autoCorrect="on"
                     value={day.highlight}

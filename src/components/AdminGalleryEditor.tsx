@@ -12,6 +12,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import AdminImagePicker from './AdminImagePicker';
+import { CharCounter } from './CharCounter';
 import SpellCheckHint from './SpellCheckHint';
 import { useToast } from './Toaster';
 import { useUnsavedChanges } from './UnsavedChangesGuard';
@@ -95,7 +96,12 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
   const [height, setHeight] = useState(baseline.height);
   const [sortOrder, setSortOrder] = useState(baseline.sortOrder);
 
-  const [fieldErrors, setFieldErrors] = useState<{ img?: string; title?: string; url?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{
+    img?: string;
+    title?: string;
+    description?: string;
+    url?: string;
+  }>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [imageBusy, setImageBusy] = useState(false);
@@ -207,14 +213,24 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
     });
 
     if (!parsed.success) {
-      const next: { img?: string; title?: string; url?: string } = {};
+      const next: { img?: string; title?: string; description?: string; url?: string } = {};
       for (const issue of parsed.error.issues) {
         if (issue.path[0] === 'img' && !next.img) next.img = 'Please upload a photo first.';
         if (issue.path[0] === 'title' && !next.title) next.title = issue.message;
+        if (issue.path[0] === 'description' && !next.description) next.description = issue.message;
         if (issue.path[0] === 'url' && !next.url) next.url = issue.message;
       }
       setFieldErrors(next);
-      toast?.error(Object.values(next)[0] ?? 'Please check the highlighted fields.');
+      const firstMsg = Object.values(next).find(Boolean) ?? 'Please check the highlighted fields.';
+      setError(firstMsg);
+      toast?.error(firstMsg, { duration: 6000 });
+      window.requestAnimationFrame(() => {
+        const el = document.querySelector<HTMLElement>('[data-field-error="true"]');
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const focusable = el.parentElement?.querySelector<HTMLElement>('input, textarea, select, button');
+        focusable?.focus({ preventScroll: true });
+      });
       return;
     }
 
@@ -414,12 +430,16 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
 
         {/* Title */}
         <div className="space-y-1.5">
-          <label htmlFor="gal-title" className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
-            2. Photo Title *
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="gal-title" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+              2. Photo Title *
+            </label>
+            <CharCounter value={title} max={80} />
+          </div>
           <input
             id="gal-title"
             type="text"
+            maxLength={80}
             spellCheck
             autoCorrect="on"
             value={title}
@@ -432,35 +452,55 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
             className="min-h-[48px] w-full rounded-xl border border-teal-950/15 bg-canvas px-4 text-sm sm:text-base text-ink outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/15"
           />
           <SpellCheckHint value={title} onApply={setTitle} />
-          {fieldErrors.title && <p className="text-xs font-medium text-red-600">{fieldErrors.title}</p>}
+          {fieldErrors.title && (
+            <p data-field-error="true" role="alert" className="text-xs font-medium text-red-600">
+              {fieldErrors.title}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label htmlFor="gal-desc" className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
-              Location / Caption <span className="font-normal normal-case text-ink-muted">(optional)</span>
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="gal-desc" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                Location / Caption <span className="font-normal normal-case text-ink-muted">(optional)</span>
+              </label>
+              <CharCounter value={description} max={120} />
+            </div>
             <input
               id="gal-desc"
               type="text"
+              maxLength={120}
               spellCheck
               autoCorrect="on"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                if (fieldErrors.description) setFieldErrors((p) => ({ ...p, description: undefined }));
+              }}
               onBlur={() => runAutoCorrect(description, setDescription)}
               placeholder="e.g. Krabi & Phi Phi, Thailand"
               className="min-h-[44px] w-full rounded-xl border border-teal-950/15 bg-canvas px-3.5 text-sm text-ink outline-none transition focus:border-teal-600 focus:bg-white"
             />
             <SpellCheckHint value={description} onApply={setDescription} />
+            {fieldErrors.description && (
+              <p data-field-error="true" role="alert" className="text-xs font-medium text-red-600">
+                {fieldErrors.description}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="gal-url" className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
-              Link When Clicked
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="gal-url" className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                Link When Clicked
+              </label>
+              <CharCounter value={url} max={300} />
+            </div>
             <input
               id="gal-url"
               type="text"
+              maxLength={300}
               value={url}
               onChange={(e) => {
                 setUrl(e.target.value);
@@ -469,7 +509,11 @@ export default function AdminGalleryEditor({ initialItem, defaultSortOrder = 1 }
               placeholder="/destinations/thailand"
               className="min-h-[44px] w-full rounded-xl border border-teal-950/15 bg-canvas px-3.5 text-xs font-mono text-ink outline-none transition focus:border-teal-600 focus:bg-white"
             />
-            {fieldErrors.url && <p className="text-xs font-medium text-red-600">{fieldErrors.url}</p>}
+            {fieldErrors.url && (
+              <p data-field-error="true" role="alert" className="text-xs font-medium text-red-600">
+                {fieldErrors.url}
+              </p>
+            )}
           </div>
         </div>
 

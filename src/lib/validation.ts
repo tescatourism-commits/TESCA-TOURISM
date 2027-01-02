@@ -169,10 +169,28 @@ function normalizeItineraryText(value: string): string {
 
 export const itineraryDaySchema = z
   .object({
-    day: z.string().trim().min(1, 'Day label is required (e.g. Day 01).').max(30),
-    title: z.string().trim().min(2, 'Day title is required.').max(120),
-    summary: z.string().trim().max(800, 'Summary must be 800 characters or fewer.').optional().default(''),
-    highlight: z.string().trim().max(160, 'Top spot must be 160 characters or fewer.').optional().default(''),
+    day: z
+      .string()
+      .trim()
+      .min(1, 'Day label is required (e.g. Day 01).')
+      .max(30, 'Day label must be 30 characters or fewer.'),
+    title: z
+      .string()
+      .trim()
+      .min(2, 'Day title is required (at least 2 characters).')
+      .max(120, 'Day title must be 120 characters or fewer.'),
+    summary: z
+      .string()
+      .trim()
+      .max(800, 'Day summary must be 800 characters or fewer.')
+      .optional()
+      .default(''),
+    highlight: z
+      .string()
+      .trim()
+      .max(160, 'Top spot must be 160 characters or fewer.')
+      .optional()
+      .default(''),
   })
   .strict()
   .superRefine((data, ctx) => {
@@ -205,33 +223,124 @@ export const itineraryDaySchema = z
 
 export const destinationInputSchema = z
   .object({
-    slug: z.string().trim().max(80).optional().default(''),
-    name: z.string().trim().min(2, 'Plan name must be at least 2 characters.').max(80),
-    regionLabel: z.string().trim().min(2, 'Region label is required.').max(80),
-    country: z.string().trim().min(2, 'Country is required.').max(60),
+    slug: z
+      .string()
+      .trim()
+      .max(80, 'URL slug must be 80 characters or fewer.')
+      .optional()
+      .default(''),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Plan name must be at least 2 characters.')
+      .max(80, 'Plan name must be 80 characters or fewer.'),
+    regionLabel: z
+      .string()
+      .trim()
+      .min(2, 'Region label is required.')
+      .max(80, 'Region label must be 80 characters or fewer.'),
+    country: z
+      .string()
+      .trim()
+      .min(2, 'Country is required.')
+      .max(60, 'Country must be 60 characters or fewer.'),
     category: z.enum(['domestic', 'international']),
     featured: z.boolean().optional().default(false),
-    eyebrow: z.string().trim().min(1, 'Badge label is required.').max(80).default('Popular Trip'),
-    tagline: z.string().trim().min(4, 'Short tagline must be at least 4 characters.').max(240),
-    duration: z.string().trim().min(2, 'Duration is required (e.g. 5 Nights / 6 Days).').max(60),
+    eyebrow: z
+      .string()
+      .trim()
+      .min(1, 'Badge label is required.')
+      .max(80, 'Badge label must be 80 characters or fewer.')
+      .default('Popular Trip'),
+    tagline: z
+      .string()
+      .trim()
+      .min(4, 'Short tagline must be at least 4 characters.')
+      .max(240, 'Short tagline must be 240 characters or fewer. Please shorten it slightly.'),
+    duration: z
+      .string()
+      .trim()
+      .min(2, 'Duration is required (e.g. 5 Nights / 6 Days).')
+      .max(60, 'Duration must be 60 characters or fewer.'),
     priceFrom: z
       .string()
       .trim()
       .min(1, 'Starting price is required.')
-      .max(40)
+      .max(40, 'Starting price must be 40 characters or fewer.')
       .regex(/\d/, 'Include a number in the price (e.g. ₹24,999).'),
-    priceNote: z.string().trim().min(2, 'Price note is required.').max(160),
-    bestSeason: z.string().trim().min(2, 'Best season is required.').max(80),
-    visaStatus: z.string().trim().min(2, 'Visa status is required.').max(100),
-    idealFor: z.array(z.string().trim().min(1).max(40)).max(12),
+    priceNote: z
+      .string()
+      .trim()
+      .min(2, 'Price note is required.')
+      .max(160, 'Price note must be 160 characters or fewer.'),
+    bestSeason: z
+      .string()
+      .trim()
+      .min(2, 'Best season is required.')
+      .max(80, 'Best season must be 80 characters or fewer.'),
+    visaStatus: z
+      .string()
+      .trim()
+      .min(2, 'Visa status is required.')
+      .max(100, 'Visa status must be 100 characters or fewer.'),
+    idealFor: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1, 'Each tag cannot be empty.')
+          .max(40, 'Each "Good for" tag must be 40 characters or fewer.')
+      )
+      .max(12, 'Add up to 12 "Good for" tags.'),
     image: safeImageUrlSchema,
-    imageAlt: z.string().trim().min(2, 'Photo description is required.').max(200),
-    editorialIntro: z.string().trim().min(10, 'Overview should be at least 10 characters.').max(1200),
-    highlights: z.array(z.string().trim().min(2, 'Each highlight needs at least 2 characters.').max(240)).max(20),
-    inclusions: z.array(z.string().trim().min(2, 'Each inclusion needs at least 2 characters.').max(240)).max(20),
-    exclusions: z.array(z.string().trim().min(2, 'Each exclusion needs at least 2 characters.').max(240)).max(20),
-    itinerary: z.array(itineraryDaySchema).min(1, 'Add at least one day to the plan.').max(25),
-    sortOrder: z.number().int().min(0, 'Order must be 0 or higher.').max(9999).optional().default(0),
+    imageAlt: z
+      .string()
+      .trim()
+      .min(2, 'Photo description is required.')
+      .max(200, 'Photo description must be 200 characters or fewer.'),
+    editorialIntro: z
+      .string()
+      .trim()
+      .min(10, 'Overview should be at least 10 characters.')
+      .max(1200, 'Overview must be 1,200 characters or fewer.'),
+    highlights: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(2, 'Each highlight needs at least 2 characters.')
+          .max(240, 'Each highlight must be 240 characters or fewer. Please shorten this line.')
+      )
+      .max(20, 'You can add up to 20 highlights.'),
+    inclusions: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(2, 'Each inclusion needs at least 2 characters.')
+          .max(240, 'Each inclusion must be 240 characters or fewer. Please shorten this line.')
+      )
+      .max(20, 'You can add up to 20 inclusions.'),
+    exclusions: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(2, 'Each exclusion needs at least 2 characters.')
+          .max(240, 'Each exclusion must be 240 characters or fewer. Please shorten this line.')
+      )
+      .max(20, 'You can add up to 20 exclusions.'),
+    itinerary: z
+      .array(itineraryDaySchema)
+      .min(1, 'Add at least one day to the plan.')
+      .max(25, 'A trip plan can have up to 25 days.'),
+    sortOrder: z
+      .number()
+      .int('Display order must be a whole number.')
+      .min(0, 'Display order must be 0 or higher.')
+      .max(9999, 'Display order must be 9999 or lower.')
+      .optional()
+      .default(0),
   })
   .strict()
   .transform((data, ctx) => {
@@ -258,12 +367,21 @@ export const destinationInputSchema = z
 export const galleryImageCreateSchema = z
   .object({
     img: safeImageUrlSchema,
-    title: z.string().trim().min(2, 'Please enter a photo title (at least 2 characters).').max(80),
-    description: z.string().trim().max(120).optional().default(''),
+    title: z
+      .string()
+      .trim()
+      .min(2, 'Please enter a photo title (at least 2 characters).')
+      .max(80, 'Photo title must be 80 characters or fewer.'),
+    description: z
+      .string()
+      .trim()
+      .max(120, 'Short description must be 120 characters or fewer.')
+      .optional()
+      .default(''),
     url: safeLinkUrlSchema.default('/destinations'),
     width: z.number().int('Width must be a whole number.').min(100, 'Width must be at least 100 px.').max(6000, 'Width must be 6000 px or less.').optional().default(800),
     height: z.number().int('Height must be a whole number.').min(100, 'Height must be at least 100 px.').max(6000, 'Height must be 6000 px or less.').optional().default(600),
-    sortOrder: z.number().int('Order must be a whole number.').min(0, 'Order must be 0 or higher.').max(9999).optional().default(0),
+    sortOrder: z.number().int('Order must be a whole number.').min(0, 'Order must be 0 or higher.').max(9999, 'Order must be 9999 or lower.').optional().default(0),
   })
   .strict();
 
