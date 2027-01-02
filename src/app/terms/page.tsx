@@ -1,14 +1,34 @@
 import type { Metadata } from 'next';
 import CurvedDivider from '@/components/CurvedDivider';
+import { buildBreadcrumbJsonLd, getSiteUrl, safeJsonLd } from '@/lib/seo';
 import { SITE } from '@/data/site';
 
 export const metadata: Metadata = {
   title: 'Booking Terms & Conditions | TESCA Tourism',
+  description: `Read pricing guidelines, visa assistance disclaimers, and cancellation policies for ${SITE.name} (${SITE.domain}) tour packages.`,
+  alternates: { canonical: '/terms' },
+  openGraph: {
+    type: 'website',
+    url: `${getSiteUrl()}/terms`,
+    title: 'Booking Terms & Conditions | TESCA Tourism',
+    description: `Pricing, visa guidance, and cancellation policies for ${SITE.name} holidays.`,
+  },
 };
 
 export default function TermsPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd(
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Terms & Conditions', path: '/terms' },
+            ])
+          ),
+        }}
+      />
       <section className="pt-32 pb-14 bg-teal-950 text-white">
         <div className="container-ed max-w-3xl space-y-4">
           <span className="eyebrow-dark">Booking Terms</span>

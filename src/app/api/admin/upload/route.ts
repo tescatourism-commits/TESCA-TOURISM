@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isAdminAuthenticated, isSameOriginRequest } from '@/lib/auth';
 import { saveUploadedMedia, type ImageExt } from '@/lib/media-store';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -43,6 +44,15 @@ export async function POST(request: Request) {
   }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+  }
+
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`admin-upload:${ip}`, 25, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many uploads. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+    );
   }
 
   let formData: FormData;

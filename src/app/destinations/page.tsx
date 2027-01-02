@@ -4,14 +4,40 @@ import DestinationExplorer from '@/components/DestinationExplorer';
 import CurvedDivider from '@/components/CurvedDivider';
 import { ScrollCameraStage } from '@/components/ScrollCameraHero';
 import { getAllDestinations } from '@/lib/content-store';
+import { buildBreadcrumbJsonLd, getSiteUrl, safeJsonLd } from '@/lib/seo';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Destinations & Tour Packages | TESCA Tourism',
+  title: 'Destinations & Tour Packages from Surat | TESCA Tourism',
   description:
-    'Browse India and world tour packages from TESCA Tourism: Shimla & Manali, Kashmir, Thailand, Dubai, Singapore, China & Bali.',
+    'Browse India and world tour packages from Surat, Gujarat: Shimla & Manali, Kashmir, Thailand, Dubai, Singapore, China & Bali with clear ₹ prices, visa help & Jain/veg food.',
+  keywords: [
+    'tour packages from Surat',
+    'India hill station packages',
+    'international tour packages Gujarat',
+    'Shimla Manali package',
+    'Kashmir family tour',
+    'Thailand Dubai Singapore China Bali tours',
+  ],
+  alternates: { canonical: '/destinations' },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: `${getSiteUrl()}/destinations`,
+    title: 'Destinations & Tour Packages | TESCA Tourism',
+    description:
+      'Filter India and world holiday packages with starting INR prices, best travel seasons, and visa help from Surat.',
+    images: [{ url: '/images/kashmir.jpg', width: 1600, height: 1000, alt: 'TESCA Tourism Destinations' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Destinations & Tour Packages | TESCA Tourism',
+    description:
+      'India & world holiday packages from Surat with transparent ₹ prices and visa guidance.',
+    images: ['/images/kashmir.jpg'],
+  },
 };
 
 export default async function DestinationsPage() {
@@ -19,9 +45,29 @@ export default async function DestinationsPage() {
   const customWa = buildWhatsAppUrl(
     'Hi TESCA Tourism, I want a custom holiday plan for another place (Kerala, Europe, Vietnam, etc.).'
   );
+  const base = getSiteUrl();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Destinations', path: '/destinations' },
+  ]);
+  const itemListJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'TESCA Tourism Tour Packages',
+    itemListElement: destinations.map((d, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${d.name} Tour Package (${d.duration})`,
+      url: `${base}/destinations/${d.slug}`,
+    })),
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd([breadcrumbJsonLd, itemListJsonLd]) }}
+      />
       <ScrollCameraStage
         lighting="compact"
         className="min-h-[340px] sm:min-h-[390px] flex flex-col justify-end pt-32 pb-14"

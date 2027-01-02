@@ -1,16 +1,17 @@
 import type { MetadataRoute } from 'next';
-import { SITE } from '@/data/site';
+import { getSiteUrl } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || SITE.domain;
+  const base = getSiteUrl();
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/api/admin'],
+        disallow: ['/admin', '/api/admin', '/api/health'],
       },
     ],
     sitemap: `${base}/sitemap.xml`,
+    host: base,
   };
 }

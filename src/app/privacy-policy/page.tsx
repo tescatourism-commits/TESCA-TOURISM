@@ -1,14 +1,34 @@
 import type { Metadata } from 'next';
 import CurvedDivider from '@/components/CurvedDivider';
+import { buildBreadcrumbJsonLd, getSiteUrl, safeJsonLd } from '@/lib/seo';
 import { SITE } from '@/data/site';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | TESCA Tourism',
+  description: `Learn how ${SITE.name} (${SITE.domain}) collects, protects, and uses your trip inquiry and booking details.`,
+  alternates: { canonical: '/privacy-policy' },
+  openGraph: {
+    type: 'website',
+    url: `${getSiteUrl()}/privacy-policy`,
+    title: 'Privacy Policy | TESCA Tourism',
+    description: `Privacy practices for ${SITE.name} trip inquiries and travel bookings.`,
+  },
 };
 
 export default function PrivacyPolicyPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd(
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Privacy Policy', path: '/privacy-policy' },
+            ])
+          ),
+        }}
+      />
       <section className="pt-32 pb-14 bg-teal-950 text-white">
         <div className="container-ed max-w-3xl space-y-4">
           <span className="eyebrow-dark">Legal</span>

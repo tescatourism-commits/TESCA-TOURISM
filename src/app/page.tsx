@@ -13,7 +13,8 @@ import TripKitExploded from '@/components/TripKitExploded';
 import TescaGroupSection from '@/components/TescaGroupSection';
 import { MorphLink } from '@/components/PhotoMorphProvider';
 import { getAllDestinations } from '@/lib/content-store';
-import { SITE, TRUST_STATS, TRAVEL_PILLARS, TESTIMONIALS, buildWhatsAppUrl } from '@/data/site';
+import { safeJsonLd } from '@/lib/seo';
+import { SITE, TRUST_STATS, TRAVEL_PILLARS, TESTIMONIALS, HOME_FAQS, buildWhatsAppUrl } from '@/data/site';
 
 export const revalidate = 60;
 
@@ -51,9 +52,25 @@ export default async function HomePage() {
     highlights: d.highlights,
   }));
   const heroWa = buildWhatsAppUrl('Hi TESCA Tourism, I want to plan a holiday.');
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: HOME_FAQS.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+      />
       {/* 1. CLEAN FULL-BLEED HERO WITH SCROLL CAMERA & DIRECTIONAL SCRIM */}
       <ScrollCameraStage
         lighting="hero"

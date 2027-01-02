@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { isAdminAuthenticated, isSameOriginRequest } from '@/lib/auth';
 import { saveUploadedMedia, type ImageExt } from '@/lib/media-store';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -142,6 +143,15 @@ export async function POST(request: Request) {
   }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: 'Your session expired. Please sign in again.' }, { status: 401 });
+  }
+
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`admin-fetch-image:${ip}`, 20, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many image fetches. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+    );
   }
 
   let body: unknown;

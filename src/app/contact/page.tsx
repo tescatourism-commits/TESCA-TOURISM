@@ -2,11 +2,33 @@ import type { Metadata } from 'next';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import CurvedDivider from '@/components/CurvedDivider';
 import TripInquiryForm from '@/components/TripInquiryForm';
+import { buildBreadcrumbJsonLd, getSiteUrl, safeJsonLd } from '@/lib/seo';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
 export const metadata: Metadata = {
-  title: 'Contact & Trip Planner | TESCA Tourism',
-  description: `Contact TESCA Tourism at ${SITE.phoneDisplay} or ${SITE.email} for Shimla, Manali, Thailand, Dubai, Singapore, China & Bali tour packages.`,
+  title: 'Contact & Trip Planner | TESCA Tourism Surat',
+  description: `Contact TESCA Tourism at ${SITE.phoneDisplay} or ${SITE.email} for Shimla, Manali, Kashmir, Thailand, Dubai, Singapore, China & Bali tour packages from Surat, Gujarat.`,
+  keywords: [
+    'contact TESCA Tourism',
+    'TESCA Tourism Surat phone number',
+    'custom trip planner Surat',
+    'travel desk WhatsApp Gujarat',
+  ],
+  alternates: { canonical: '/contact' },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: `${getSiteUrl()}/contact`,
+    title: 'Contact & Trip Planner | TESCA Tourism',
+    description: `Call or WhatsApp ${SITE.phoneDisplay} for a custom India or world holiday quote from our Surat offices.`,
+    images: [{ url: '/images/hero-banner.jpg', width: 1920, height: 1080, alt: 'Contact TESCA Tourism' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Contact & Trip Planner | TESCA Tourism',
+    description: `Reach our Surat travel desk on ${SITE.phoneDisplay} for fast custom quotes.`,
+    images: ['/images/hero-banner.jpg'],
+  },
 };
 
 export default function ContactPage() {
@@ -16,6 +38,24 @@ export default function ContactPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd([
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Contact', path: '/contact' },
+            ]),
+            {
+              '@context': 'https://schema.org',
+              '@type': 'ContactPage',
+              name: 'Contact TESCA Tourism',
+              url: `${getSiteUrl()}/contact`,
+              mainEntity: { '@id': `${getSiteUrl()}/#organization` },
+            },
+          ]),
+        }}
+      />
       <section className="pt-32 pb-14 bg-teal-950 text-white">
         <div className="container-ed space-y-4">
           <span className="eyebrow-dark">Talk to Us</span>

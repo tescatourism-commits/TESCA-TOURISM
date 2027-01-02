@@ -1,36 +1,42 @@
 import type { MetadataRoute } from 'next';
 import { getAllDestinations } from '@/lib/content-store';
-import { SITE } from '@/data/site';
+import { getSiteUrl } from '@/lib/seo';
 
 export const revalidate = 60;
 
+const STATIC_ROUTES: Array<{
+  path: string;
+  priority: number;
+  changeFrequency: 'daily' | 'weekly' | 'monthly';
+}> = [
+  { path: '', priority: 1, changeFrequency: 'weekly' },
+  { path: '/destinations', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/services', priority: 0.85, changeFrequency: 'weekly' },
+  { path: '/contact', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/about', priority: 0.75, changeFrequency: 'monthly' },
+  { path: '/gallery', priority: 0.7, changeFrequency: 'weekly' },
+  { path: '/privacy-policy', priority: 0.3, changeFrequency: 'monthly' },
+  { path: '/terms', priority: 0.3, changeFrequency: 'monthly' },
+];
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || SITE.domain;
+  const base = getSiteUrl();
   const now = new Date();
   const destinations = await getAllDestinations();
 
-  const staticRoutes = [
-    '',
-    '/destinations',
-    '/services',
-    '/gallery',
-    '/about',
-    '/contact',
-    '/privacy-policy',
-    '/terms',
-  ].map((path) => ({
-    url: `${base}${path}`,
+  const staticEntries = STATIC_ROUTES.map((route) => ({
+    url: `${base}${route.path}`,
     lastModified: now,
-    changeFrequency: 'weekly' as const,
-    priority: path === '' ? 1 : 0.8,
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
   }));
 
-  const destinationRoutes = destinations.map((dest) => ({
+  const destinationEntries = destinations.map((dest) => ({
     url: `${base}/destinations/${dest.slug}`,
     lastModified: now,
     changeFrequency: 'weekly' as const,
     priority: 0.9,
   }));
 
-  return [...staticRoutes, ...destinationRoutes];
+  return [...staticEntries, ...destinationEntries];
 }

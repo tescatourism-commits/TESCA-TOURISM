@@ -2,12 +2,38 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import CurvedDivider from '@/components/CurvedDivider';
 import TripKitExploded from '@/components/TripKitExploded';
+import { buildBreadcrumbJsonLd, getSiteUrl, safeJsonLd } from '@/lib/seo';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
 export const metadata: Metadata = {
-  title: 'Visa & Travel Help | TESCA Tourism',
+  title: 'Visa & Travel Help in Surat | TESCA Tourism',
   description:
-    'In-house China, Singapore, Dubai & Thailand visa help plus flights, hotels, insurance, honeymoons, and group trips from TESCA Tourism.',
+    'In-house China, Singapore, Dubai & Thailand visa assistance plus flights, hotels, insurance, honeymoons, and group trips from TESCA Tourism in Surat, Gujarat.',
+  keywords: [
+    'China visa Surat',
+    'Singapore e-Visa Gujarat',
+    'Dubai tourist visa Surat',
+    'Thailand travel guide India',
+    'visa consultancy Surat',
+    'custom travel planning Gujarat',
+  ],
+  alternates: { canonical: '/services' },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: `${getSiteUrl()}/services`,
+    title: 'Visa & Travel Help | TESCA Tourism',
+    description:
+      'In-house China sticker visa, Singapore e-Visa, Dubai tourist visa, flights, hotels, and insurance from Surat.',
+    images: [{ url: '/images/travel-concierge.jpg', width: 1200, height: 800, alt: 'TESCA Tourism Visa & Travel Help' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Visa & Travel Help | TESCA Tourism',
+    description:
+      'China, Singapore, Dubai & Thailand visa assistance backed by 20+ years of TESCA expertise.',
+    images: ['/images/travel-concierge.jpg'],
+  },
 };
 
 const VISA_ROUTES = [
@@ -95,6 +121,41 @@ export default function ServicesPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd([
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Visa & Help', path: '/services' },
+            ]),
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Service',
+              name: 'In-House Visa Assistance & Custom Travel Planning',
+              provider: {
+                '@type': 'TravelAgency',
+                name: SITE.name,
+                url: getSiteUrl(),
+                telephone: '+91-9924960609',
+              },
+              areaServed: { '@type': 'State', name: 'Gujarat' },
+              hasOfferCatalog: {
+                '@type': 'OfferCatalog',
+                name: 'Visa & Travel Services',
+                itemListElement: VISA_ROUTES.map((v) => ({
+                  '@type': 'Offer',
+                  itemOffered: {
+                    '@type': 'Service',
+                    name: `${v.country} — ${v.type}`,
+                    description: v.summary,
+                  },
+                })),
+              },
+            },
+          ]),
+        }}
+      />
       <section className="low-key-stage pt-32 pb-16 text-white">
         <div className="container-ed grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7 space-y-5">

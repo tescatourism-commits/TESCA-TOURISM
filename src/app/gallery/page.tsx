@@ -3,13 +3,36 @@ import GalleryMasonryClient from '@/components/GalleryMasonryClient';
 import CurvedDivider from '@/components/CurvedDivider';
 import { ScrollCameraStage } from '@/components/ScrollCameraHero';
 import { getAllGalleryImages } from '@/lib/content-store';
+import { buildBreadcrumbJsonLd, getSiteUrl, safeJsonLd } from '@/lib/seo';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Photo Gallery | TESCA Tourism',
+  title: 'Travel Photo Gallery | TESCA Tourism',
   description:
-    'Travel photos from Shimla, Manali, Kashmir, Thailand, Dubai, Singapore, China, and Bali — planned by TESCA Tourism.',
+    'Travel photos from Shimla, Manali, Kashmir, Thailand, Dubai, Singapore, China, and Bali tours curated by TESCA Tourism, Surat.',
+  keywords: [
+    'TESCA Tourism gallery',
+    'Shimla Manali travel photos',
+    'Bali tour photos',
+    'Thailand Dubai Singapore photos',
+  ],
+  alternates: { canonical: '/gallery' },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: `${getSiteUrl()}/gallery`,
+    title: 'Photo Gallery | TESCA Tourism',
+    description:
+      'Explore photography from India and world destinations planned by TESCA Tourism.',
+    images: [{ url: '/images/bali.jpg', width: 1600, height: 1000, alt: 'TESCA Tourism Photo Gallery' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Photo Gallery | TESCA Tourism',
+    description: 'Real destination highlights from India, Dubai, Thailand, Singapore, China & Bali.',
+    images: ['/images/bali.jpg'],
+  },
 };
 
 export default async function GalleryPage() {
@@ -17,6 +40,17 @@ export default async function GalleryPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd(
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Gallery', path: '/gallery' },
+            ])
+          ),
+        }}
+      />
       <ScrollCameraStage
         lighting="compact"
         className="min-h-[340px] sm:min-h-[380px] flex flex-col justify-end pt-32 pb-14"

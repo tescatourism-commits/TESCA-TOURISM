@@ -3,12 +3,36 @@ import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import CurvedDivider from '@/components/CurvedDivider';
 import TescaGroupSection from '@/components/TescaGroupSection';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
+import { buildBreadcrumbJsonLd, getSiteUrl, safeJsonLd } from '@/lib/seo';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
 export const metadata: Metadata = {
   title: 'About Us | TESCA Tourism — Surat Since 2005',
   description:
-    'Meet TESCA Tourism, the travel wing of the TESCA Group in Surat — built on 20+ years of trusted visa help and global guidance.',
+    'Meet TESCA Tourism, the travel wing of the TESCA Group in Surat, Gujarat — built on 20+ years of trusted visa help, study abroad, and family holiday planning.',
+  keywords: [
+    'About TESCA Tourism',
+    'TESCA Group Surat',
+    'trusted travel agency Surat',
+    'Mota Varachha travel agent',
+    'Sarthana Jakatnaka travel agency',
+  ],
+  alternates: { canonical: '/about' },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: `${getSiteUrl()}/about`,
+    title: 'About Us | TESCA Tourism — Surat Since 2005',
+    description:
+      '20+ years of trust from the TESCA Group in Surat, now planning custom India and international holidays.',
+    images: [{ url: '/images/family-experience.jpg', width: 800, height: 600, alt: 'About TESCA Tourism' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About TESCA Tourism — Surat Since 2005',
+    description: 'Backed by 20+ years of visa help and global guidance in Surat, Gujarat.',
+    images: ['/images/family-experience.jpg'],
+  },
 };
 
 export default function AboutPage() {
@@ -18,6 +42,24 @@ export default function AboutPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd([
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'About', path: '/about' },
+            ]),
+            {
+              '@context': 'https://schema.org',
+              '@type': 'AboutPage',
+              name: 'About TESCA Tourism',
+              url: `${getSiteUrl()}/about`,
+              about: { '@id': `${getSiteUrl()}/#organization` },
+            },
+          ]),
+        }}
+      />
       <section className="pt-32 pb-16 bg-teal-950 text-white">
         <div className="container-ed grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6 space-y-5">

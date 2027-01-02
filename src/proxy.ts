@@ -28,7 +28,8 @@ export function proxy(request: NextRequest) {
     pathname.startsWith('/uploads') ||
     pathname === '/favicon.svg' ||
     pathname === '/robots.txt' ||
-    pathname === '/sitemap.xml'
+    pathname === '/sitemap.xml' ||
+    pathname === '/llms.txt'
   ) {
     return NextResponse.next();
   }
