@@ -51,7 +51,10 @@ export default async function HomePage() {
     imageAlt: d.imageAlt,
     highlights: d.highlights,
   }));
-  const heroWa = buildWhatsAppUrl('Hi TESCA Tourism, I want to plan a holiday.');
+  const heroWa = buildWhatsAppUrl('Hi TESCA Tourism, I want to plan a family trip with clear pricing, hotels, visas, and veg/Jain food.');
+  const pickTripWa = buildWhatsAppUrl('Hi TESCA Tourism, I am not sure which trip fits my budget, travel month, and family. Please suggest options.');
+  const visaHelpWa = buildWhatsAppUrl('Hi TESCA Tourism, I need help with tourist visa paperwork for my upcoming trip.');
+  const quoteWa = buildWhatsAppUrl('Hi TESCA Tourism, please share a day-by-day plan and final price for my trip.');
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -88,20 +91,21 @@ export default async function HomePage() {
       >
         <div className="container-ed flex flex-col gap-9 lg:gap-11">
           <div className="max-w-2xl space-y-5">
-            <h1 className="font-editorial text-[36px] sm:text-[58px] lg:text-[74px] font-medium leading-[1.04] tracking-[-0.025em] text-white drop-shadow-sm">
-              Mountains, beaches &amp; cities — <em className="italic text-amber-400">made easy through tesca.</em>
+            <h1 className="font-editorial text-[34px] sm:text-[52px] lg:text-[66px] font-medium leading-[1.06] tracking-[-0.025em] text-white drop-shadow-sm">
+              Plan a trip with family, but worried about{' '}
+              <em className="italic text-amber-400">visas, hotels, and veg/Jain food?</em>
             </h1>
 
             <p className="max-w-xl text-base sm:text-lg leading-relaxed text-white/85">
-              Family trips, honeymoons &amp; group tours across India, Thailand, Dubai, Singapore, China &amp; Bali.
+              We handle visas, clean hotels, veg &amp; Jain meals, and clear ₹ pricing for India, Thailand, Dubai, Singapore, China &amp; Bali.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a href="#featured-horizons" className="btn-amber">
-                See Destinations <span aria-hidden="true">↓</span>
+              <a href={heroWa} target="_blank" rel="noopener noreferrer" className="btn-amber">
+                WhatsApp for a Trip Plan →
               </a>
-              <a href={heroWa} target="_blank" rel="noopener noreferrer" className="btn-outline-light">
-                WhatsApp {SITE.phoneDisplay}
+              <a href="#featured-horizons" className="btn-outline-light">
+                See Destinations <span aria-hidden="true">↓</span>
               </a>
             </div>
           </div>
@@ -208,13 +212,21 @@ export default async function HomePage() {
         <div className="container-ed space-y-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between pb-4">
             <ScrollReveal className="max-w-2xl space-y-3">
-              <span className="eyebrow">India Trips • Mountains</span>
-              <h2 className="font-editorial text-4xl sm:text-5xl font-medium leading-[1.08] text-teal-950">
-                Shimla, Manali &amp; <em className="italic text-amber-600">snowy peaks.</em>
+              <span className="eyebrow">India &amp; Family Trips</span>
+              <h2 className="font-editorial text-3xl sm:text-5xl font-medium leading-[1.08] text-teal-950">
+                Not sure which place fits your budget, travel month, and <em className="italic text-amber-600">family age group?</em>
               </h2>
               <p className="text-sm sm:text-base text-ink-soft leading-relaxed">
-                Relaxed road trips through Himachal and Kashmir with comfortable mountain-view hotels — great for snow holidays, family breaks, and honeymoons.
+                Compare comfortable mountain-view trips in Shimla, Manali, and Kashmir — or tell us your dates and we&apos;ll shortlist the best options.
               </p>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <a href={pickTripWa} target="_blank" rel="noopener noreferrer" className="btn-whatsapp !min-h-[44px] !px-5 !py-2.5 !text-xs sm:!text-sm">
+                  Ask Us on WhatsApp →
+                </a>
+                <a href="#trip-inquiry-form" className="btn-outline-dark !min-h-[44px] !px-5 !py-2.5 !text-xs sm:!text-sm">
+                  Fill Inquiry Form ↓
+                </a>
+              </div>
             </ScrollReveal>
             <Link href="/destinations?region=domestic" className="btn-outline-dark shrink-0 w-fit">
               All India Trips →
@@ -573,7 +585,7 @@ export default async function HomePage() {
                   In-House Visa Team
                 </p>
                 <h3 className="font-editorial text-2xl sm:text-3xl font-medium">
-                  Going to China, Singapore, or Dubai? We handle the visa file too.
+                  Booked or planned the trip, but stuck with tourist visa papers?
                 </h3>
                 <div className="flex flex-wrap gap-2 pt-2 text-xs font-medium text-white/85">
                   {[
@@ -591,10 +603,13 @@ export default async function HomePage() {
                     </span>
                   ))}
                 </div>
-                <div className="pt-3">
+                <div className="flex flex-wrap gap-3 pt-3">
                   <Link href="/services" className="btn-amber shrink-0 w-fit">
                     See Visa Help →
                   </Link>
+                  <a href={visaHelpWa} target="_blank" rel="noopener noreferrer" className="btn-outline-light shrink-0 w-fit">
+                    WhatsApp Visa Team
+                  </a>
                 </div>
               </div>
               <div className="lg:col-span-5">
@@ -659,19 +674,29 @@ export default async function HomePage() {
             <ScrollReveal className="lg:col-span-6 space-y-6">
               <div className="space-y-3">
                 <span className="eyebrow">Common Questions</span>
-                <h2 className="font-editorial text-4xl sm:text-[44px] font-medium leading-[1.08] text-teal-950">
-                  Good to know before you pack.
+                <h2 className="font-editorial text-3xl sm:text-[42px] font-medium leading-[1.08] text-teal-950">
+                  Want an exact day-by-day plan and final price before you say yes?
                 </h2>
                 <p className="text-sm sm:text-base text-ink-soft leading-relaxed">
-                  Simple answers about visas, veg &amp; Jain food, snow season, and custom plans.
+                  Share your dates, travelers, and budget — get a clear plan with visas, veg &amp; Jain food, and final ₹ pricing before paying anything.
                 </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <a href="#trip-inquiry-form" className="btn-primary !min-h-[44px] !px-5 !py-2.5 !text-xs sm:!text-sm">
+                    Fill the Inquiry Form →
+                  </a>
+                  <a href={quoteWa} target="_blank" rel="noopener noreferrer" className="btn-whatsapp !min-h-[44px] !px-5 !py-2.5 !text-xs sm:!text-sm">
+                    Get Quote on WhatsApp
+                  </a>
+                </div>
               </div>
 
               <HomeFaq />
             </ScrollReveal>
 
             <ScrollReveal delay={0.1} className="lg:col-span-6 lg:sticky lg:top-28">
-              <TripInquiryForm />
+              <div id="trip-inquiry-form" className="scroll-mt-28">
+                <TripInquiryForm />
+              </div>
             </ScrollReveal>
           </div>
         </div>

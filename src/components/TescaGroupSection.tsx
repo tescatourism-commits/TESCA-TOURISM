@@ -16,9 +16,9 @@ export default function TescaGroupSection({ className = 'py-16 lg:py-20 bg-canva
           </h2>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           <ScrollReveal>
-            <div className="flex h-full flex-col justify-between rounded-3xl border-2 border-teal-600 bg-teal-50/40 p-8 space-y-3">
+            <div className="flex h-full flex-col justify-between rounded-3xl border-2 border-teal-600 bg-teal-50/40 p-7 space-y-3">
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
                   New Wing
@@ -36,12 +36,12 @@ export default function TescaGroupSection({ className = 'py-16 lg:py-20 bg-canva
             </div>
           </ScrollReveal>
 
-          <ScrollReveal delay={0.08}>
+          <ScrollReveal delay={0.06}>
             <a
               href="https://tescavisa.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-full flex-col justify-between rounded-3xl border border-teal-950/10 bg-white p-8 shadow-card space-y-3 transition hover:-translate-y-1 hover:border-teal-600/40"
+              className="flex h-full flex-col justify-between rounded-3xl border border-teal-950/10 bg-white p-7 shadow-card space-y-3 transition hover:-translate-y-1 hover:border-teal-600/40"
             >
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
@@ -58,12 +58,12 @@ export default function TescaGroupSection({ className = 'py-16 lg:py-20 bg-canva
             </a>
           </ScrollReveal>
 
-          <ScrollReveal delay={0.14}>
+          <ScrollReveal delay={0.12}>
             <a
               href="https://tesca.co"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-full flex-col justify-between rounded-3xl border border-teal-950/10 bg-white p-8 shadow-card space-y-3 transition hover:-translate-y-1 hover:border-teal-600/40"
+              className="flex h-full flex-col justify-between rounded-3xl border border-teal-950/10 bg-white p-7 shadow-card space-y-3 transition hover:-translate-y-1 hover:border-teal-600/40"
             >
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
@@ -77,6 +77,30 @@ export default function TescaGroupSection({ className = 'py-16 lg:py-20 bg-canva
                 </p>
               </div>
               <p className="pt-2 text-xs font-bold text-teal-700">Visit tesca.co →</p>
+            </a>
+          </ScrollReveal>
+
+          <ScrollReveal delay={0.18}>
+            <a
+              href={SITE.founder.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-full flex-col justify-between rounded-3xl border border-teal-950/10 bg-white p-7 shadow-card space-y-3 transition hover:-translate-y-1 hover:border-teal-600/40"
+            >
+              <div className="space-y-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                  Founder • Counseling
+                </span>
+                <h3 className="font-editorial text-2xl font-medium text-teal-950">
+                  {SITE.founder.name}
+                </h3>
+                <p className="text-sm leading-relaxed text-ink-soft">
+                  Our founder also provides personal counseling and consultation. Want to know more about him? Visit his website.
+                </p>
+              </div>
+              <p className="pt-2 text-xs font-bold text-amber-800">
+                Visit {SITE.founder.websiteLabel} →
+              </p>
             </a>
           </ScrollReveal>
         </div>

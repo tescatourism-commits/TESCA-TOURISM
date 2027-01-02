@@ -74,6 +74,18 @@ export default function AboutPage() {
             <p className="text-sm sm:text-base leading-relaxed text-white/75">
               Today, we plan easy mountain trips to Shimla, Manali, and Kashmir plus smooth world tours to Thailand, Dubai, Singapore, China, and Bali.
             </p>
+            <p className="text-sm leading-relaxed text-white/80 pt-1">
+              Founded by <strong className="text-white">{SITE.founder.name}</strong>, who also offers counseling and consultation — learn more at{' '}
+              <a
+                href={SITE.founder.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-amber-300 underline decoration-amber-300/50 underline-offset-4 hover:text-white transition-colors"
+              >
+                {SITE.founder.websiteLabel}
+              </a>
+              .
+            </p>
           </div>
           <div className="lg:col-span-6">
             <div className="aspect-[4/3] overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl">
@@ -206,6 +218,34 @@ export default function AboutPage() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Founder Spotlight Band */}
+      <section className="py-6 bg-canvas">
+        <div className="container-ed">
+          <div className="mx-auto max-w-6xl rounded-[2rem] border border-amber-500/25 bg-amber-50/40 p-6 sm:p-8 lg:p-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between shadow-card">
+            <div className="space-y-2 max-w-2xl">
+              <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">
+                {SITE.founder.role} • Counseling &amp; Consultation
+              </span>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-teal-950">
+                Want to know more about our founder, <span className="text-teal-700">{SITE.founder.name}</span>?
+              </h2>
+              <p className="text-sm sm:text-[15px] leading-relaxed text-ink-soft">
+                {SITE.founder.summary} Visit his personal website to explore his counseling sessions, consultation work, and story.
+              </p>
+            </div>
+            <a
+              href={SITE.founder.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary !min-h-[46px] !px-6 !py-2.5 shrink-0 w-fit inline-flex items-center gap-2"
+            >
+              Visit {SITE.founder.websiteLabel}
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>

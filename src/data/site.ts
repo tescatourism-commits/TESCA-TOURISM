@@ -16,6 +16,14 @@ export const SITE = {
     summary:
       'Leading TESCA Tourism in Surat — overseeing every India and international holiday plan, hotel selection, and smooth guest support from first inquiry to safe return home.',
   },
+  founder: {
+    name: 'Nikunj Dhanani',
+    role: 'Founder, TESCA Group',
+    website: 'https://nikunjdhanani.com',
+    websiteLabel: 'nikunjdhanani.com',
+    summary:
+      'Our founder also leads personal counseling and consultation — helping families, couples, and professionals find clarity and practical guidance.',
+  },
   branches: [
     {
       name: 'Simada Naka Head Office',
@@ -35,6 +43,7 @@ export const SITE = {
   sisterSites: [
     { label: 'TESCA Visa Consultancy', href: 'https://tescavisa.com' },
     { label: 'TESCA Spoken English', href: 'https://tesca.co' },
+    { label: 'Nikunj Dhanani (Founder)', href: 'https://nikunjdhanani.com' },
   ],
   social: [
     { label: 'Instagram', href: 'https://www.instagram.com/tesca_tourism/' },
