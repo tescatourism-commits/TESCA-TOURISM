@@ -26,6 +26,10 @@
 - Never commit `.env.local` or secrets; never expose raw DB/SMTP errors to clients
 - Verify `npm run validate` (`tsc --noEmit && next build`) passes before completion
 
+## Desktop & Browser Automation
+- Use `agent-desktop` to see and operate desktop apps headless via OS accessibility trees (JSON + element refs). Before the first use, run `agent-desktop skills get desktop` and `agent-desktop skills get platform`, and follow them. On PowerShell, always single-quote refs (`'@s8f3k2p9:e8'`).
+- Use `agent-browser` for headless web-app DOM/ref testing (`agent-browser skills get core`). Use screenshots/visual checks only when verifying layout, styling, or animation rendering.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
