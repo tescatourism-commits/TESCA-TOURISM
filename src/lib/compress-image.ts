@@ -1,5 +1,5 @@
-const TARGET_MAX_BYTES = 950 * 1024; // strictly under 1 MB
-const MAX_DIMENSION = 1600;
+const TARGET_MAX_BYTES = 3.5 * 1024 * 1024; // 3.5 MB — safely under Vercel 4 MB upload limit
+const MAX_DIMENSION = 2400;
 
 export interface CompressedImageResult {
   file: File;
@@ -36,7 +36,7 @@ function loadBitmap(file: File): Promise<{ width: number; height: number; img: H
   });
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement, mime: string, quality: number): Promise<Blob | null> {
+function canvasToBlob(canvas: HTMLCanvasElement, mime: string, quality?: number): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
 }
 
@@ -46,8 +46,9 @@ function replaceExt(name: string, ext: string): string {
 }
 
 /**
- * Automatically resizes and compresses images in the browser so every uploaded file
- * is sharp, web-fast, and guaranteed under 1 MB before hitting the server.
+ * Preserves exact original uploaded quality whenever the file is already <= 3.5 MB
+ * and <= 2400px. Only resizes/compresses gently when over those thresholds so uploads
+ * stay crisp on Retina/2K/4K displays while fitting under the 4 MB serverless limit.
  */
 export async function compressImageUnder1MB(file: File): Promise<CompressedImageResult> {
   const originalBytes = file.size;
@@ -93,14 +94,35 @@ export async function compressImageUnder1MB(file: File): Promise<CompressedImage
 
     draw();
 
+    // Try lossless PNG first if input is PNG so text/logos remain crisp
+    const isPng = file.type === 'image/png';
+    if (isPng) {
+      const pngBlob = await canvasToBlob(canvas, 'image/png');
+      if (pngBlob && pngBlob.size <= TARGET_MAX_BYTES) {
+        const outFile = new File([pngBlob], replaceExt(file.name, 'png'), {
+          type: 'image/png',
+          lastModified: Date.now(),
+        });
+        return {
+          file: outFile,
+          width: targetW,
+          height: targetH,
+          originalBytes,
+          compressedBytes: outFile.size,
+          wasCompressed: true,
+        };
+      }
+    }
+
     const preferMime = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp';
-    const qualities = [0.84, 0.74, 0.64, 0.54, 0.44];
+    const qualities = [0.95, 0.92, 0.88, 0.84];
     let bestBlob: Blob | null = null;
     let chosenMime = preferMime;
 
     for (let round = 0; round < 3; round++) {
       for (const q of qualities) {
         let blob = await canvasToBlob(canvas, preferMime, q);
+        chosenMime = preferMime;
         if (!blob && preferMime === 'image/webp') {
           blob = await canvasToBlob(canvas, 'image/jpeg', q);
           chosenMime = 'image/jpeg';
@@ -111,9 +133,11 @@ export async function compressImageUnder1MB(file: File): Promise<CompressedImage
         }
       }
       if (bestBlob && bestBlob.size <= TARGET_MAX_BYTES) break;
-      // Still above 1 MB: gently downscale 20% and retry
-      targetW = Math.max(400, Math.round(targetW * 0.8));
-      targetH = Math.max(400, Math.round(targetH * 0.8));
+      // Only downscale gently if still over 3.5 MB; keep high minimum floor
+      const nextLongest = Math.max(targetW, targetH) * 0.85;
+      if (nextLongest < 1200) break;
+      targetW = Math.max(1, Math.round(targetW * 0.85));
+      targetH = Math.max(1, Math.round(targetH * 0.85));
       draw();
     }
 

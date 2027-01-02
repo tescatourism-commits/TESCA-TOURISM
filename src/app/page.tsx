@@ -382,11 +382,11 @@ export default async function HomePage() {
                 <div className="sm:col-span-5 relative overflow-hidden bg-teal-50 min-h-[180px]">
                   <img
                     src="/images/travel-concierge.jpg"
-                    alt="Passport holder, compass, notebook, and travel map"
+                    alt="Travelers in a sunlit international airport departure lounge with carry-on luggage, a teal passport folio, and a jet outside at sunrise"
                     width={600}
                     height={450}
                     loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
                 <div className="sm:col-span-7 flex flex-col justify-center gap-2.5 p-7">

@@ -143,8 +143,8 @@ export default function AdminImagePicker({
       URL.revokeObjectURL(instantUrl);
       setLocalPreviewUrl(null);
       const okMsg = compressed.wasCompressed
-        ? `Photo compressed & ready (${formatFileSize(compressed.originalBytes)} → ${formatFileSize(compressed.compressedBytes)}).`
-        : 'Photo uploaded & ready.';
+        ? `Photo resized cleanly at high quality (${formatFileSize(compressed.originalBytes)} → ${formatFileSize(compressed.compressedBytes)}).`
+        : 'Photo uploaded at original quality.';
       setPickerNotice(okMsg);
       toast?.success(okMsg);
     } catch {
@@ -547,6 +547,7 @@ export default function AdminImagePicker({
 
           {displayedError && (
             <div
+              data-field-error="true"
               role="alert"
               className="crossfade-in rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 space-y-2"
             >
