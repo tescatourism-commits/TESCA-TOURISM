@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import CurvedDivider from '@/components/CurvedDivider';
+import ProtectedImage from '@/components/ProtectedImage';
 import TescaGroupSection from '@/components/TescaGroupSection';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { buildBreadcrumbJsonLd, getSiteUrl, safeJsonLd } from '@/lib/seo';
@@ -92,48 +93,112 @@ export default function AboutPage() {
         <CurvedDivider fill="#faf9f6" variant="wave" />
       </div>
 
-      {/* Leadership / Tourism Head */}
-      <section className="pt-14 pb-4 bg-canvas">
+      {/* Leadership / Tourism Head — Clean Editorial Feature Card */}
+      <section className="pt-14 pb-10 bg-canvas">
         <div className="container-ed">
-          <div className="mx-auto max-w-4xl rounded-[2rem] border border-teal-950/10 bg-white p-6 sm:p-10 shadow-card">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-              <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-teal-700 via-teal-800 to-teal-950 font-editorial text-3xl sm:text-4xl font-medium text-white shadow-md">
-                {SITE.tourismHead.initials}
+          <div
+            className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-teal-950/10 p-6 sm:p-10 lg:p-14 shadow-[0_24px_60px_-28px_rgba(4,32,34,0.18)]"
+            style={{
+              backgroundColor: '#f8f6f1',
+              backgroundImage:
+                'linear-gradient(to right, rgba(6, 119, 121, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(6, 119, 121, 0.045) 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+            }}
+          >
+            {/* Subtle concentric orbital arcs behind portrait (ETHOS-inspired, restrained) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 800 600"
+              fill="none"
+              className="pointer-events-none absolute -left-24 -bottom-24 w-[560px] sm:w-[680px] h-auto"
+            >
+              <circle cx="220" cy="400" r="190" fill="#067779" fillOpacity="0.09" />
+              <circle cx="220" cy="400" r="240" stroke="#067779" strokeOpacity="0.20" strokeWidth="1.25" />
+              <circle cx="220" cy="400" r="295" stroke="#d96f00" strokeOpacity="0.18" strokeWidth="1" />
+              <circle cx="220" cy="400" r="350" stroke="#042022" strokeOpacity="0.08" strokeWidth="1" />
+            </svg>
+
+            <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+              {/* LEFT: 100% Uncropped 4:5 Portrait in a Crisp Straight Frame (right-click/drag/copy protected) */}
+              <div className="lg:col-span-5 flex justify-center">
+                <figure className="w-full max-w-[390px] sm:max-w-[430px] rounded-2xl border border-teal-950/10 bg-white p-2.5 sm:p-3 shadow-[0_20px_50px_-22px_rgba(4,32,34,0.28)]">
+                  <ProtectedImage
+                    src="/images/kishan-mandanka.jpg?v=4"
+                    alt={`${SITE.tourismHead.name}, ${SITE.tourismHead.role} at TESCA Tourism, overlooking Ain Dubai at sunset`}
+                    width={960}
+                    height={1200}
+                    className="block h-auto w-full rounded-xl"
+                  />
+                </figure>
               </div>
 
-              <div className="flex-1 space-y-3">
-                <div className="space-y-1">
-                  <span className="inline-flex items-center rounded-full border border-amber-500/25 bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">
-                    {SITE.tourismHead.role}
-                  </span>
-                  <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-teal-950 leading-tight">
-                    {SITE.tourismHead.name}
-                  </h2>
-                </div>
-                <p className="text-sm sm:text-base leading-relaxed text-ink-soft">
-                  {SITE.tourismHead.summary}
-                </p>
+              {/* RIGHT: Crisp, Aligned Editorial Profile */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-800">
+                      {SITE.tourismHead.role}
+                    </span>
+                    <span className="text-xs font-semibold text-ink-muted">
+                      Surat, Gujarat • Est. {SITE.foundedYear}
+                    </span>
+                  </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                  <h2 className="font-editorial text-4xl sm:text-5xl font-medium tracking-tight text-teal-950 leading-[1.06]">
+                    Kishan <span className="text-teal-700">Mandanka</span>
+                  </h2>
+
+                  <div className="h-0.5 w-14 rounded-full bg-amber-500" aria-hidden="true" />
+                </div>
+
+                <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-ink-soft">
+                  <p>{SITE.tourismHead.summary}</p>
+                  <p>
+                    From <strong className="font-semibold text-teal-950">Shimla, Manali &amp; Kashmir</strong> family drives to{' '}
+                    <strong className="font-semibold text-teal-950">Dubai, Singapore, Thailand, China &amp; Bali</strong>{' '}
+                    tours — every trip is planned with clean hotels, honest ₹ pricing, veg &amp; Jain meal care, and in-house visa guidance.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2 border-y border-teal-950/10 py-4 text-sm font-medium text-teal-950/90">
+                  <p className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
+                    India &amp; World Holidays
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-teal-600 shrink-0" aria-hidden="true" />
+                    Hotel &amp; Villa Selection
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
+                    Visa-Backed Family Tours
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-teal-600 shrink-0" aria-hidden="true" />
+                    24/7 Guest Trip Support
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
                   <a
                     href={headWa}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-whatsapp !min-h-[42px] !px-4 !py-2 !text-xs sm:!text-sm"
+                    className="btn-whatsapp !min-h-[44px] !px-5 !py-2.5 !text-xs sm:!text-sm"
                   >
                     <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                    WhatsApp
+                    WhatsApp Kishan
                   </a>
                   <a
                     href={`tel:+91${SITE.phoneRaw}`}
-                    className="btn-outline-dark !min-h-[42px] !px-4 !py-2 !text-xs sm:!text-sm"
+                    className="btn-outline-dark !min-h-[44px] !px-4 !py-2.5 !text-xs sm:!text-sm"
                   >
                     <Phone className="h-4 w-4 text-teal-600 shrink-0" aria-hidden="true" />
                     {SITE.phoneDisplay}
                   </a>
                   <a
                     href={`mailto:${SITE.email}`}
-                    className="btn-outline-dark !min-h-[42px] !px-4 !py-2 !text-xs sm:!text-sm"
+                    className="btn-outline-dark !min-h-[44px] !px-4 !py-2.5 !text-xs sm:!text-sm"
                   >
                     <Mail className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
                     {SITE.email}
