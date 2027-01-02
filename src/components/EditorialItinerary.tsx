@@ -163,25 +163,38 @@ export default function EditorialItinerary({ destinations }: Props) {
             </div>
 
             <ol className="divide-y divide-teal-950/8">
-              {active.itinerary.slice(0, 6).map((step) => (
-                <li
-                  key={step.day}
-                  className="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-12 sm:gap-4"
-                >
-                  <div className="sm:col-span-2">
-                    <span className="inline-block rounded-md bg-teal-50 px-2.5 py-1 text-[11px] font-bold tracking-wider text-teal-700 uppercase">
-                      {step.day}
-                    </span>
-                  </div>
-                  <div className="sm:col-span-10 space-y-1">
-                    <h5 className="font-display text-[15px] font-bold text-ink">{step.title}</h5>
-                    <p className="text-sm leading-relaxed text-ink-soft">{step.summary}</p>
-                    <p className="text-xs font-semibold text-amber-700">
-                      Top spot: {step.highlight}
-                    </p>
-                  </div>
-                </li>
-              ))}
+              {active.itinerary.slice(0, 6).map((step) => {
+                const titleNorm = step.title.trim().replace(/\s+/g, ' ').toLowerCase();
+                const summaryNorm = step.summary.trim().replace(/\s+/g, ' ').toLowerCase();
+                const highlightNorm = step.highlight.trim().replace(/\s+/g, ' ').toLowerCase();
+                const showSummary = Boolean(summaryNorm && summaryNorm !== titleNorm);
+                const showHighlight = Boolean(
+                  highlightNorm && highlightNorm !== titleNorm && (!showSummary || highlightNorm !== summaryNorm)
+                );
+                return (
+                  <li
+                    key={step.day}
+                    className="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-12 sm:gap-4"
+                  >
+                    <div className="sm:col-span-2">
+                      <span className="inline-block rounded-md bg-teal-50 px-2.5 py-1 text-[11px] font-bold tracking-wider text-teal-700 uppercase">
+                        {step.day}
+                      </span>
+                    </div>
+                    <div className="sm:col-span-10 space-y-1">
+                      <h5 className="font-display text-[15px] font-bold text-ink">{step.title}</h5>
+                      {showSummary && (
+                        <p className="text-sm leading-relaxed text-ink-soft whitespace-pre-line">{step.summary}</p>
+                      )}
+                      {showHighlight && (
+                        <p className="text-xs font-semibold text-amber-700">
+                          Top spot: {step.highlight}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
 
             {active.itinerary.length > 6 && (

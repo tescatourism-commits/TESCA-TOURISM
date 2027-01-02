@@ -163,14 +163,45 @@ export function slugifyPlanName(value: string): string {
     .slice(0, 80);
 }
 
+function normalizeItineraryText(value: string): string {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
 export const itineraryDaySchema = z
   .object({
     day: z.string().trim().min(1, 'Day label is required (e.g. Day 01).').max(30),
     title: z.string().trim().min(2, 'Day title is required.').max(120),
-    summary: z.string().trim().min(4, 'Write a short summary for this day.').max(800),
-    highlight: z.string().trim().min(2, 'Top spot / highlight is required.').max(160),
+    summary: z.string().trim().max(800, 'Summary must be 800 characters or fewer.').optional().default(''),
+    highlight: z.string().trim().max(160, 'Top spot must be 160 characters or fewer.').optional().default(''),
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    const titleNorm = normalizeItineraryText(data.title);
+    const summaryNorm = normalizeItineraryText(data.summary);
+    const highlightNorm = normalizeItineraryText(data.highlight);
+
+    if (summaryNorm && summaryNorm === titleNorm) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['summary'],
+        message: 'Summary cannot be the same as the day title. Enter different details or leave it blank.',
+      });
+    }
+    if (highlightNorm && highlightNorm === titleNorm) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['highlight'],
+        message: 'Top spot cannot be the same as the day title. Enter a different highlight or leave it blank.',
+      });
+    }
+    if (highlightNorm && summaryNorm && highlightNorm === summaryNorm) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['highlight'],
+        message: 'Top spot cannot be the same as the day summary. Enter a different highlight or leave it blank.',
+      });
+    }
+  });
 
 export const destinationInputSchema = z
   .object({

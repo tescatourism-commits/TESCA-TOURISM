@@ -52,6 +52,30 @@ interface TripFormSnapshot {
   exclusions: string[];
 }
 
+function normDayText(value: string): string {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function getDayDuplicateErrors(idx: number, day: ItineraryDay): Record<string, string> {
+  const errs: Record<string, string> = {};
+  const t = normDayText(day.title);
+  const s = normDayText(day.summary);
+  const h = normDayText(day.highlight);
+
+  if (s && t && s === t) {
+    errs[`itinerary.${idx}.summary`] =
+      'Summary cannot be the same as the day title. Enter different details or leave it blank.';
+  }
+  if (h && t && h === t) {
+    errs[`itinerary.${idx}.highlight`] =
+      'Top spot cannot be the same as the day title. Enter a different highlight or leave it blank.';
+  } else if (h && s && h === s) {
+    errs[`itinerary.${idx}.highlight`] =
+      'Top spot cannot be the same as the day summary. Enter a different highlight or leave it blank.';
+  }
+  return errs;
+}
+
 function emptyPlan(defaultOrder: number): ManagedDestination {
   return {
     slug: '',
@@ -410,11 +434,22 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
   };
 
   const updateDay = (idx: number, patch: Partial<ItineraryDay>) => {
-    setPlan((prev) => ({
-      ...prev,
-      itinerary: prev.itinerary.map((d, i) => (i === idx ? { ...d, ...patch } : d)),
-    }));
-    Object.keys(patch).forEach((k) => clearFieldError(`itinerary.${idx}.${k}`));
+    setPlan((prev) => {
+      const nextDay = { ...prev.itinerary[idx], ...patch };
+      const dupErrors = getDayDuplicateErrors(idx, nextDay);
+      setFieldErrors((curr) => {
+        const updated = { ...curr };
+        delete updated[`itinerary.${idx}.title`];
+        delete updated[`itinerary.${idx}.summary`];
+        delete updated[`itinerary.${idx}.highlight`];
+        Object.keys(patch).forEach((k) => delete updated[`itinerary.${idx}.${k}`]);
+        return { ...updated, ...dupErrors };
+      });
+      return {
+        ...prev,
+        itinerary: prev.itinerary.map((d, i) => (i === idx ? nextDay : d)),
+      };
+    });
   };
 
   const clearItineraryErrors = () => {
@@ -1402,7 +1437,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
 
                 <div>
                   <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                    Day Summary *
+                    Day Summary <span className="font-normal normal-case tracking-normal text-ink-muted/75">(optional — must differ from title)</span>
                   </label>
                   <textarea
                     rows={2}
@@ -1427,7 +1462,7 @@ export default function AdminTripEditor({ initialPlan, defaultSortOrder = 1 }: P
 
                 <div>
                   <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                    Top Spot / Highlight *
+                    Top Spot / Highlight <span className="font-normal normal-case tracking-normal text-ink-muted/75">(optional — must differ from title &amp; summary)</span>
                   </label>
                   <input
                     type="text"

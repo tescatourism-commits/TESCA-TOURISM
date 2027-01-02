@@ -6,6 +6,7 @@ import ItineraryAccordion from '@/components/ItineraryAccordion';
 import { DestinationHeroPhoto, MorphLink } from '@/components/PhotoMorphProvider';
 import { ScrollCameraStage } from '@/components/ScrollCameraHero';
 import { getAllDestinations, getDestinationRecord } from '@/lib/content-store';
+import { buildBreadcrumbJsonLd, getSiteUrl, safeJsonLd } from '@/lib/seo';
 import { SITE, buildWhatsAppUrl } from '@/data/site';
 
 export const revalidate = 60;
@@ -25,12 +26,31 @@ export async function generateMetadata({
   if (!dest) {
     return { title: 'Destination Not Found | TESCA Tourism' };
   }
+  const base = getSiteUrl();
+  const canonicalUrl = `${base}/destinations/${dest.slug}`;
   return {
     title: `${dest.name} Tour Package (${dest.duration}) | TESCA Tourism`,
-    description: `${dest.tagline} Starting from ${dest.priceFrom} per person. ${dest.visaStatus}. Custom quotes from TESCA Tourism, Surat.`,
+    description: `${dest.tagline} Starting from ${dest.priceFrom} per person. ${dest.visaStatus}. Custom quotes from TESCA Tourism, Surat, Gujarat.`,
+    keywords: [
+      `${dest.name} tour package`,
+      `${dest.name} tour package from Surat`,
+      `${dest.name} itinerary ${dest.duration}`,
+      `${dest.country} holiday package`,
+      'TESCA Tourism',
+    ],
+    alternates: { canonical: `/destinations/${dest.slug}` },
     openGraph: {
+      type: 'article',
+      locale: 'en_IN',
+      url: canonicalUrl,
       title: `${dest.name} Tour Package (${dest.duration}) | TESCA Tourism`,
-      description: `${dest.tagline} Starting from ${dest.priceFrom} per person.`,
+      description: `${dest.tagline} Starting from ${dest.priceFrom} per person. ${dest.visaStatus}.`,
+      images: [{ url: dest.image, width: 1600, height: 1000, alt: dest.imageAlt }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${dest.name} Tour Package (${dest.duration}) | TESCA Tourism`,
+      description: `${dest.tagline} From ${dest.priceFrom} per person.`,
       images: [dest.image],
     },
   };
@@ -50,9 +70,55 @@ export default async function DestinationDetailPage({
   const quoteWa = buildWhatsAppUrl(
     `Hi TESCA Tourism, please share the full quote and hotel options for ${dest.name} (${dest.duration}) starting ${dest.priceFrom}.`
   );
+  const numericPrice = dest.priceFrom.replace(/[^\d.]/g, '');
+  const base = getSiteUrl();
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Destinations', path: '/destinations' },
+    { name: dest.name, path: `/destinations/${dest.slug}` },
+  ]);
+  const tripJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TouristTrip',
+    name: `${dest.name} Tour Package (${dest.duration})`,
+    description: dest.editorialIntro,
+    url: `${base}/destinations/${dest.slug}`,
+    image: dest.image.startsWith('http') ? dest.image : `${base}${dest.image}`,
+    touristType: dest.idealFor,
+    provider: {
+      '@type': 'TravelAgency',
+      name: SITE.name,
+      url: base,
+      telephone: '+91-9924960609',
+    },
+    ...(numericPrice
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: numericPrice,
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+            url: `${base}/destinations/${dest.slug}`,
+          },
+        }
+      : {}),
+    itinerary: {
+      '@type': 'ItemList',
+      itemListElement: dest.itinerary.map((step, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: `${step.day}: ${step.title}`,
+        ...(step.summary.trim() ? { description: step.summary.trim() } : {}),
+      })),
+    },
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd([breadcrumbJsonLd, tripJsonLd]) }}
+      />
       <ScrollCameraStage
         lighting="low-key"
         className="min-h-[70vh] flex flex-col justify-end pt-32 pb-20"
