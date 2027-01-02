@@ -108,21 +108,27 @@ export function DestinationDetailSkeleton() {
 }
 
 export function GalleryMasonrySkeleton() {
-  const heights = [260, 340, 220, 310, 280, 350, 240, 300];
   return (
-    <div
-      role="status"
-      aria-label="Loading gallery photos"
-      className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4"
-    >
-      {heights.map((h, i) => (
-        <div
-          key={i}
-          className="break-inside-avoid overflow-hidden rounded-[20px] border border-teal-950/8 bg-white"
-        >
-          <Skeleton className="w-full rounded-none" style={{ height: h }} />
-        </div>
-      ))}
+    <div role="status" aria-label="Loading gallery photos" className="space-y-6">
+      <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
+        <Skeleton className="h-3.5 w-44 rounded-full" />
+        <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
+      <div className="max-w-5xl mx-auto flex flex-wrap justify-center gap-6">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="w-full sm:w-[calc(50%-0.75rem)] overflow-hidden rounded-3xl border border-teal-950/10 bg-white shadow-card"
+          >
+            <Skeleton className="aspect-[7/5] w-full rounded-none" />
+            <div className="space-y-2 border-t border-teal-950/8 px-5 py-4">
+              <Skeleton className="h-4 w-5/6 rounded-md" />
+              <Skeleton className="h-3 w-24 rounded-full" />
+              <Skeleton className="h-3 w-28 rounded-full pt-1" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
